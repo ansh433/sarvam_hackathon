@@ -1,0 +1,8 @@
+# The database for local development and tests: docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hojaye
+    ports: ["5432:5432"]
