@@ -1,0 +1,203 @@
+import { randomUUID } from "node:crypto";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import WebSocket from "ws";
+import type { ServerMessage } from "../src/protocol/messages.ts";
+import type { PhoneMessage } from "../src/server/modules/matches/matches.schemas.ts";
+
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/hojaye_test";
+const { app } = await import("../src/server/app.ts");
+const { acceptPhoneConnections } = await import("../src/server/modules/matches/matches.socket.ts");
+const { findChallenge } = await import("../src/server/modules/challenges/challenges.library.ts");
+const { createTablesIfMissing, db } = await import("../src/server/shared/db.ts");
+
+let server: Server;
+let origin: string;
+
+beforeAll(async () => {
+  await createTablesIfMissing();
+  await db.query("truncate players, matches, runs, daily_entries, ratings, language_tallies cascade");
+  server = createServer(app);
+  acceptPhoneConnections(server);
+  await new Promise<void>((done) => server.listen(0, done));
+  origin = `http://localhost:${(server.address() as AddressInfo).port}`;
+});
+afterAll(async () => {
+  server.closeAllConnections();
+  server.close();
+  await db.end();
+});
+
+type MessageOf<T extends ServerMessage["type"]> = Extract<ServerMessage, { type: T }>;
+
+/** A player as a phone sees the game: only messages in and out. */
+async function openPhone(name: string, existingToken?: string) {
+  const token = existingToken ?? (await createPlayer(name)).token;
+  const socket = new WebSocket(`${origin.replace("http", "ws")}/ws`);
+  const unread: ServerMessage[] = [];
+  let wake = () => {};
+  socket.on("message", (raw) => {
+    unread.push(JSON.parse(raw.toString()));
+    wake();
+  });
+  await new Promise((done) => socket.once("open", done));
+  const send = (message: PhoneMessage) => socket.send(JSON.stringify(message));
+
+  async function next<T extends ServerMessage["type"]>(type: T): Promise<MessageOf<T>> {
+    for (;;) {
+      const index = unread.findIndex((message) => message.type === type);
+      if (index >= 0) return unread.splice(0, index + 1).at(-1) as MessageOf<T>;
+      await new Promise<void>((done) => (wake = done));
+    }
+  }
+  send({ type: "sign_in", token });
+  const { player } = await next("signed_in");
+  return { token, player, send, next, unread, close: () => socket.close() };
+}
+
+async function createPlayer(name: string): Promise<{ token: string }> {
+  const response = await fetch(`${origin}/api/players`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name, face: "meera" }),
+  });
+  expect(response.status).toBe(201);
+  return response.json();
+}
+
+type Phone = Awaited<ReturnType<typeof openPhone>>;
+
+const waitUntil = (timeMs: number) => new Promise((done) => setTimeout(done, Math.max(0, timeMs - Date.now())));
+
+function submit(phone: Phone, matchId: string, stepIndex: number, move: unknown, moveId: string = randomUUID()) {
+  phone.send({ type: "submit_move", matchId, stepIndex, moveId, move });
+}
+
+describe("a live duel through a friend's link", { timeout: 40_000 }, () => {
+  it("plays every step, saves once, and can be raced afterwards", async () => {
+    const [host, friend] = await Promise.all([openPhone("Ansh"), openPhone("Riya")]);
+    host.send({ type: "open_room", gameId: "dhaba-rush" });
+    const { roomCode } = await host.next("room_opened");
+    friend.send({ type: "join_room", roomCode });
+    const { match } = await host.next("match_found");
+    expect((await friend.next("match_found")).match.matchId).toBe(match.matchId);
+    expect(match.seats.map((seat) => seat.kind)).toEqual(["live", "live"]);
+
+    for (let stepIndex = 0; stepIndex < match.stepCount; stepIndex++) {
+      const { step } = await host.next("step_started");
+      if (stepIndex === 0) submit(host, match.matchId, 0, { plate: { idli: 9 } }); // Before the start, so ignored.
+      await waitUntil(step.startsAtMs + 20);
+      const moveId = randomUUID();
+      submit(host, match.matchId, stepIndex, { plate: { chai: 2, samosa: 3 } }, moveId);
+      submit(host, match.matchId, stepIndex, { plate: { idli: 9 } }, moveId);
+      submit(friend, match.matchId, stepIndex, { plate: { chai: "lots" } });
+      submit(friend, match.matchId, stepIndex, { plate: { lassi: 1 } });
+      const { finished } = await host.next("step_finished");
+      expect(finished.stepIndex).toBe(stepIndex);
+      if (stepIndex === 0) {
+        const mine = finished.results.find((result) => result.playerId === host.player.playerId)!;
+        expect(mine.score.outcome).toBe("perfect");
+        expect(mine.lastMove).toEqual({ plate: { chai: 2, samosa: 3 } });
+      }
+      for (const phone of [host, friend]) phone.send({ type: "ready_for_next", matchId: match.matchId, stepIndex });
+    }
+
+    const [{ finished: mine }, { finished: theirs }] = await Promise.all([host.next("match_finished"), friend.next("match_finished")]);
+    expect(mine.standings[0]!.playerId).toBe(host.player.playerId);
+    expect(mine.ratingChange).toBe(16);
+    expect(theirs.ratingChange).toBe(-16);
+
+    const shared = await (await fetch(`${origin}/api/runs/${mine.runId}`)).json();
+    expect(shared).toMatchObject({ player: { name: "Ansh" }, totalPoints: mine.standings[0]!.totalPoints });
+    expect(JSON.stringify(shared)).not.toContain("movesByStep");
+    const card = await fetch(`${origin}/r/${mine.runId}/card.png`);
+    expect(card.headers.get("content-type")).toBe("image/png");
+
+    const newcomer = await openPhone("Zoya");
+    newcomer.send({ type: "accept_dare", runId: mine.runId });
+    const { match: race } = await newcomer.next("match_found");
+    expect(race.seats[1]).toMatchObject({ name: "Ansh", kind: "recording" });
+    const { step } = await newcomer.next("step_started");
+    await waitUntil(step.startsAtMs + 20);
+    submit(newcomer, race.matchId, 0, { plate: { chai: 1 } });
+    const { finished } = await newcomer.next("step_finished");
+    expect(finished.results[1]!.score.outcome).toBe("perfect");
+  });
+});
+
+describe("finding a rival", { timeout: 20_000 }, () => {
+  it("pairs two people waiting for the same game, and only the same game", async () => {
+    const [first, other, second] = await Promise.all([openPhone("A"), openPhone("B"), openPhone("C")]);
+    first.send({ type: "join_queue", gameId: "ghar-kahan" });
+    await first.next("queue_joined");
+    other.send({ type: "join_queue", gameId: "dhaba-rush" });
+    await other.next("queue_joined");
+    second.send({ type: "join_queue", gameId: "ghar-kahan" });
+    const { match } = await first.next("match_found");
+    expect(match.seats.map((seat) => seat.name).sort()).toEqual(["A", "C"]);
+
+    second.send({ type: "leave_match", matchId: match.matchId });
+    expect((await first.next("player_left")).playerId).toBe(second.player.playerId);
+    first.send({ type: "leave_match", matchId: match.matchId });
+  });
+
+  it("gives a practice rival when nobody is waiting and nobody has a saved run", async () => {
+    const phone = await openPhone("Solo");
+    phone.send({ type: "join_queue", gameId: "ghar-kahan" });
+    await phone.next("queue_joined");
+    phone.send({ type: "play_recording", gameId: "ghar-kahan" });
+    const { match } = await phone.next("match_found");
+    expect(match.seats[1]!.kind).toBe("practice");
+    expect(match.clips.join()).not.toMatch(/IN|mr|ta/);
+    phone.send({ type: "leave_match", matchId: match.matchId });
+  });
+
+  it("holds the friend until a host who switched apps comes back", async () => {
+    const host = await openPhone("Host");
+    host.send({ type: "open_room", gameId: "ghar-kahan" });
+    const { roomCode } = await host.next("room_opened");
+    host.close();
+    await waitUntil(Date.now() + 100);
+    const friend = await openPhone("Friend");
+    friend.send({ type: "join_room", roomCode });
+    expect((await friend.next("waiting_for_host")).host.name).toBe("Host");
+
+    const hostAgain = await openPhone("Host", host.token);
+    const { match } = await hostAgain.next("match_found");
+    expect((await friend.next("match_found")).match.matchId).toBe(match.matchId);
+
+    // Dropping out mid-match puts the player back in the same match.
+    friend.close();
+    const friendAgain = await openPhone("Friend", friend.token);
+    expect((await friendAgain.next("match_found")).match.matchId).toBe(match.matchId);
+    expect((await friendAgain.next("step_started")).step.stepIndex).toBe(0);
+    hostAgain.send({ type: "leave_match", matchId: match.matchId });
+    friendAgain.send({ type: "leave_match", matchId: match.matchId });
+  });
+});
+
+describe("today's round", { timeout: 60_000 }, () => {
+  it("counts only the first try", async () => {
+    const phone = await openPhone("Daily");
+    const placings = [];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      phone.send({ type: "play_daily", gameId: "ghar-kahan" });
+      const { match } = await phone.next("match_found");
+      for (let stepIndex = 0; stepIndex < match.stepCount; stepIndex++) {
+        const { step } = await phone.next("step_started");
+        await waitUntil(step.startsAtMs + 20);
+        submit(phone, match.matchId, stepIndex, { stateCode: "KA" });
+        await phone.next("step_finished");
+        phone.send({ type: "ready_for_next", matchId: match.matchId, stepIndex });
+      }
+      placings.push((await phone.next("match_finished")).finished.dailyPlace);
+    }
+    expect(placings).toEqual([{ status: "ranked", place: 1, playerCount: 1 }, { status: "already_played_today" }]);
+    const rankings = await (await fetch(`${origin}/api/games/ghar-kahan/rankings`)).json();
+    expect(rankings.today).toHaveLength(1);
+    const profile = await (await fetch(`${origin}/api/players/me`, { headers: { authorization: `Bearer ${phone.token}` } })).json();
+    expect(profile).toMatchObject({ runCount: 2, dayStreak: 1 });
+    expect(findChallenge("ghar-kahan", "nope")).toBeNull();
+  });
+});
