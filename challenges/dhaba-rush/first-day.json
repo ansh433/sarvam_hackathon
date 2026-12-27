@@ -1,0 +1,127 @@
+{
+  "challengeId": "dhaba-first-day",
+  "gameId": "dhaba-rush",
+  "steps": [
+    {
+      "clip": "/clips/0ae93f0429.mp3",
+      "language": "hi-IN",
+      "customer": "g1",
+      "plate": {
+        "chai": 2,
+        "samosa": 3
+      },
+      "spokenText": "भैया, दो चाय और तीन समोसे देना!",
+      "englishText": "Two chai and three samosas",
+      "numberHints": [
+        "ek 1",
+        "do 2",
+        "teen 3"
+      ]
+    },
+    {
+      "clip": "/clips/8f20bd38e6.mp3",
+      "language": "pa-IN",
+      "customer": "g2",
+      "plate": {
+        "roti": 4,
+        "lassi": 2,
+        "samosa": 1
+      },
+      "spokenText": "ਵੀਰੇ, ਚਾਰ ਰੋਟੀਆਂ, ਦੋ ਲੱਸੀਆਂ, ਤੇ ਇੱਕ ਸਮੋਸਾ, ਛੇਤੀ!",
+      "englishText": "Four rotis, two lassis, one samosa, quickly!",
+      "numberHints": [
+        "ikk 1",
+        "do 2",
+        "tinn 3",
+        "chaar 4"
+      ]
+    },
+    {
+      "clip": "/clips/fc636711d8.mp3",
+      "language": "ta-IN",
+      "customer": "g3",
+      "plate": {
+        "idli": 3,
+        "dosa": 1,
+        "chai": 2
+      },
+      "spokenText": "அண்ணா, மூணு இட்லி, ஒரு தோசை, அப்புறம் ரெண்டு டீ!",
+      "englishText": "Three idlis, one dosa, two teas",
+      "numberHints": [
+        "oru 1",
+        "rendu 2",
+        "moonu 3",
+        "naalu 4"
+      ]
+    },
+    {
+      "clip": "/clips/d940ca2698.mp3",
+      "language": "hi-IN",
+      "customer": "g4",
+      "plate": {
+        "lassi": 3,
+        "dosa": 1,
+        "roti": 4,
+        "chai": 1
+      },
+      "spokenText": "दो लस्सी... अरे नहीं नहीं, तीन लस्सी! एक डोसा, चार रोटी, और हाँ, एक चाय भी!",
+      "englishText": "Two lassis, no wait, three! One dosa, four rotis, and one chai too!",
+      "numberHints": [
+        "ek 1",
+        "do 2",
+        "teen 3",
+        "chaar 4"
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "plate": {
+            "chai": 2,
+            "samosa": 3
+          }
+        },
+        "elapsedMs": 7900
+      }
+    ],
+    [
+      {
+        "move": {
+          "plate": {
+            "roti": 4,
+            "lassi": 2,
+            "samosa": 1
+          }
+        },
+        "elapsedMs": 11200
+      }
+    ],
+    [
+      {
+        "move": {
+          "plate": {
+            "idli": 3,
+            "dosa": 1,
+            "chai": 1
+          }
+        },
+        "elapsedMs": 12600
+      }
+    ],
+    [
+      {
+        "move": {
+          "plate": {
+            "lassi": 2,
+            "dosa": 1,
+            "roti": 4,
+            "chai": 1
+          }
+        },
+        "elapsedMs": 15400
+      }
+    ]
+  ]
+}

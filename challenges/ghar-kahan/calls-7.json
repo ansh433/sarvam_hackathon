@@ -1,0 +1,89 @@
+{
+  "challengeId": "ghar-calls-7",
+  "gameId": "ghar-kahan",
+  "steps": [
+    {
+      "clip": "/clips/0cbaed272f.mp3",
+      "language": "kn-IN",
+      "homeStates": [
+        "KA"
+      ],
+      "englishText": "Come home soon, food is ready. And don't forget to bring mangoes!"
+    },
+    {
+      "clip": "/clips/ef008d6f8a.mp3",
+      "language": "bn-IN",
+      "homeStates": [
+        "WB",
+        "TR"
+      ],
+      "englishText": "Come home soon, food is ready. And don't forget to bring mangoes!"
+    },
+    {
+      "clip": "/clips/d4069ae2c2.mp3",
+      "language": "ml-IN",
+      "homeStates": [
+        "KL"
+      ],
+      "englishText": "Come home soon, food is ready. And don't forget to bring mangoes!"
+    },
+    {
+      "clip": "/clips/6359ad54ff.mp3",
+      "language": "pa-IN",
+      "homeStates": [
+        "PB"
+      ],
+      "englishText": "Come home soon, food is ready. And don't forget to bring mangoes!"
+    },
+    {
+      "clip": "/clips/4de789bd5e.mp3",
+      "language": "gu-IN",
+      "homeStates": [
+        "GJ"
+      ],
+      "englishText": "Come home soon, food is ready. And don't forget to bring mangoes!"
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "stateCode": "TS"
+        },
+        "elapsedMs": 7800
+      }
+    ],
+    [
+      {
+        "move": {
+          "stateCode": "OD"
+        },
+        "elapsedMs": 4800
+      }
+    ],
+    [
+      {
+        "move": {
+          "stateCode": "KA"
+        },
+        "elapsedMs": 7200
+      }
+    ],
+    [
+      {
+        "move": {
+          "stateCode": "PB"
+        },
+        "elapsedMs": 4200
+      }
+    ],
+    [
+      {
+        "move": {
+          "stateCode": "GJ"
+        },
+        "elapsedMs": 6600
+      }
+    ]
+  ]
+}
