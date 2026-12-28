@@ -72,8 +72,9 @@ export function App() {
 
   const startRequest = useCallback(
     async (request: PlayRequest) => {
-      const needsMicrophone = request.gameId !== null && GAME_DETAILS[request.gameId].needsMicrophone;
-      if (needsMicrophone && !(await askForMicrophone())) dispatch({ type: "microphone_blocked" });
+      const microphone = request.gameId === null ? "unused" : GAME_DETAILS[request.gameId].microphone;
+      const isBlocked = microphone !== "unused" && !(await askForMicrophone());
+      if (isBlocked && microphone === "required") dispatch({ type: "microphone_blocked" });
       else sendPlayRequest(request);
     },
     [dispatch, sendPlayRequest],

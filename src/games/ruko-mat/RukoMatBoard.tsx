@@ -1,12 +1,11 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { type Listening, startListening } from "../../client/microphone.ts";
+import { useEffect } from "react";
+import { useRecording } from "../../client/use-recording.ts";
 import { PLAYER_LOOKS } from "../../design/art/characters.ts";
 import { MIC_ART, STAGE_ART } from "../../design/art/stage.ts";
 import { Bust, Drawing, Scene } from "../../design/Drawing.tsx";
 import type { SeatView } from "../../protocol/messages.ts";
 import type { BoardProps } from "../boards.ts";
-import { measureLevel } from "../speech.ts";
 import type { RukoAnswer, RukoMove, RukoTopicView } from "./ruko-mat.types.ts";
 import { pickSpeakingTip } from "./speaking-tip.ts";
 import { areWordsChecked } from "./surprise-words.ts";
@@ -15,9 +14,16 @@ import { followTalk, OPENING_LIMIT_MS, PAUSE_LIMIT_MS, type Talk, WORD_DROPS_AT_
 /** Shorter gaps are just breathing, so the warning would flicker. */
 const WARN_AFTER_MS = 600;
 
+const isTalkOver = (levels: number[]) => followTalk(levels).isOver;
+
 export function RukoMatBoard(props: BoardProps<RukoTopicView, never, RukoAnswer>) {
   const { stepView, results, seats, myPlayerId, canMove, onSpeak } = props;
-  const { talk, isMicrophoneBlocked } = useTalk(canMove, onSpeak);
+  const { levels, isMicrophoneBlocked } = useRecording({ canMove, onSpeak, isOver: isTalkOver });
+  const talk = followTalk(levels);
+  useEffect(() => {
+    // Nothing to say it with, so the match moves on.
+    if (isMicrophoneBlocked && canMove) onSpeak({ samples: new Int16Array(), recording: null });
+  }, [isMicrophoneBlocked, canMove, onSpeak]);
   const me = seats.find((seat) => seat.playerId === myPlayerId)!;
   const liveRival = seats.find((seat) => seat.kind === "live" && seat.playerId !== myPlayerId);
   const talkedForMs = talk.hasStarted ? talk.spokeMs + (talk.isOver ? 0 : talk.pauseMs) : 0;
@@ -72,51 +78,6 @@ export function RukoMatBoard(props: BoardProps<RukoTopicView, never, RukoAnswer>
       )}
     </div>
   );
-}
-
-const NOTHING_SAID = followTalk([]);
-
-/** Listens from the start of the step until the run ends, then hands the recording over once. */
-function useTalk(canMove: boolean, onSpeak: BoardProps<unknown, never, unknown>["onSpeak"]) {
-  const [talk, setTalk] = useState<Talk>(NOTHING_SAID);
-  const [isMicrophoneBlocked, setIsMicrophoneBlocked] = useState(false);
-  const onSpeakRef = useRef(onSpeak);
-  onSpeakRef.current = onSpeak;
-
-  useEffect(() => {
-    if (!canMove) return;
-    let listening: Listening | null = null;
-    let hasEnded = false;
-    const levels: number[] = [];
-
-    const end = async () => {
-      hasEnded = true;
-      const run = await listening?.stop();
-      if (run) onSpeakRef.current(run);
-    };
-    startListening((frame) => {
-      if (hasEnded) return;
-      levels.push(measureLevel(frame));
-      const latest = followTalk(levels);
-      setTalk(latest);
-      if (latest.isOver) void end();
-    }).then(
-      (started) => {
-        listening = started;
-        if (hasEnded) void started.stop();
-      },
-      () => {
-        setIsMicrophoneBlocked(true);
-        onSpeakRef.current({ samples: new Int16Array(), recording: null });
-      },
-    );
-    return () => {
-      if (!hasEnded) void listening?.stop();
-      hasEnded = true;
-    };
-  }, [canMove]);
-
-  return { talk, isMicrophoneBlocked };
 }
 
 function WordTag({ word, hasDropped }: { word: string; hasDropped: boolean }) {

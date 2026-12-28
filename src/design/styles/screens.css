@@ -98,7 +98,7 @@
 .going { z-index: 8; pointer-events: none; }
 
 /* Playing */
-.match { height: 100dvh; }
+.match { flex: none; height: 100dvh; min-height: 0; }
 .scoreboard { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; width: 100%; max-width: 620px; margin-inline: auto; }
 .seat-score { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; line-height: 1.05; }
 .seat-score span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

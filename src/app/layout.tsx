@@ -21,7 +21,11 @@ export const metadata: Metadata = {
   openGraph: { siteName: BRAND_NAME, type: "website", title: BRAND_NAME, description: BRAND_LINE },
 };
 
-export const viewport: Viewport = { themeColor: PAINT.yellow, viewportFit: "cover" };
+export const viewport: Viewport = {
+  themeColor: PAINT.yellow,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

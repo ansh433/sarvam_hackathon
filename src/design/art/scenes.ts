@@ -6,6 +6,7 @@ import { placeFoodCutout } from "./food.ts";
 import { MELA_SCENE } from "./mela.ts";
 import { drawGarland, drawLotus, drawStarburst, drawSunburst, PAINT } from "./ornament.ts";
 import { SCAM_SCENE } from "./phone-call.ts";
+import { PICTURE_SCENE } from "./pictures.ts";
 import { RUKO_SCENE } from "./stage.ts";
 
 /** Backgrounds in a 400 by 240 box. */
@@ -55,6 +56,7 @@ export const GAME_SCENES: Record<GameId, string> = {
   "ruko-mat": RUKO_SCENE,
   "scam-ya-sach": SCAM_SCENE,
   "mele-mein": MELA_SCENE,
+  "kya-dekha": PICTURE_SCENE,
 };
 
 export type GameColors = { background: string; rays: string; pop: string };
@@ -65,4 +67,5 @@ export const GAME_COLORS: Record<GameId, GameColors> = {
   "ruko-mat": { background: "#5b21b6", rays: "#6d2fd0", pop: PAINT.orange },
   "scam-ya-sach": { background: "#00798c", rays: "#0a90a5", pop: PAINT.red },
   "mele-mein": { background: "#3c2480", rays: "#4d309c", pop: PAINT.pink },
+  "kya-dekha": { background: "#e0531f", rays: "#ee6a35", pop: PAINT.blue },
 };

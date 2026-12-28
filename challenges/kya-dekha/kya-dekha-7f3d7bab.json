@@ -1,0 +1,492 @@
+{
+  "challengeId": "kya-dekha-7f3d7bab",
+  "gameId": "kya-dekha",
+  "steps": [
+    {
+      "picture": {
+        "place": "hills",
+        "things": [
+          {
+            "thing": "kite",
+            "spot": "sky-left",
+            "count": 1,
+            "color": "green"
+          },
+          {
+            "thing": "balloon",
+            "spot": "sky-right",
+            "count": 1,
+            "color": "yellow"
+          },
+          {
+            "thing": "cow",
+            "spot": "left",
+            "count": 3,
+            "color": null
+          },
+          {
+            "thing": "auto",
+            "spot": "middle",
+            "count": 1,
+            "color": "red"
+          },
+          {
+            "thing": "bicycle",
+            "spot": "right",
+            "count": 3,
+            "color": "red"
+          }
+        ]
+      },
+      "lookalikes": [
+        {
+          "place": "hills",
+          "things": [
+            {
+              "thing": "kite",
+              "spot": "sky-left",
+              "count": 1,
+              "color": "green"
+            },
+            {
+              "thing": "balloon",
+              "spot": "sky-right",
+              "count": 1,
+              "color": "yellow"
+            },
+            {
+              "thing": "bicycle",
+              "spot": "left",
+              "count": 3,
+              "color": "red"
+            },
+            {
+              "thing": "auto",
+              "spot": "middle",
+              "count": 1,
+              "color": "red"
+            },
+            {
+              "thing": "cow",
+              "spot": "right",
+              "count": 3,
+              "color": null
+            }
+          ]
+        },
+        {
+          "place": "hills",
+          "things": [
+            {
+              "thing": "kite",
+              "spot": "sky-left",
+              "count": 1,
+              "color": "green"
+            },
+            {
+              "thing": "balloon",
+              "spot": "sky-right",
+              "count": 1,
+              "color": "yellow"
+            },
+            {
+              "thing": "cow",
+              "spot": "left",
+              "count": 3,
+              "color": null
+            },
+            {
+              "thing": "auto",
+              "spot": "middle",
+              "count": 1,
+              "color": "red"
+            },
+            {
+              "thing": "bicycle",
+              "spot": "right",
+              "count": 3,
+              "color": "yellow"
+            }
+          ]
+        },
+        {
+          "place": "hills",
+          "things": [
+            {
+              "thing": "kite",
+              "spot": "sky-left",
+              "count": 1,
+              "color": "green"
+            },
+            {
+              "thing": "balloon",
+              "spot": "sky-right",
+              "count": 1,
+              "color": "yellow"
+            },
+            {
+              "thing": "cow",
+              "spot": "left",
+              "count": 3,
+              "color": null
+            },
+            {
+              "thing": "auto",
+              "spot": "middle",
+              "count": 1,
+              "color": "red"
+            },
+            {
+              "thing": "bicycle",
+              "spot": "right",
+              "count": 2,
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "picture": {
+        "place": "market",
+        "things": [
+          {
+            "thing": "balloon",
+            "spot": "sky-left",
+            "count": 1,
+            "color": "pink"
+          },
+          {
+            "thing": "kite",
+            "spot": "sky-right",
+            "count": 1,
+            "color": "green"
+          },
+          {
+            "thing": "bicycle",
+            "spot": "left",
+            "count": 1,
+            "color": "blue"
+          },
+          {
+            "thing": "tree",
+            "spot": "middle",
+            "count": 3,
+            "color": null
+          },
+          {
+            "thing": "cow",
+            "spot": "right",
+            "count": 1,
+            "color": null
+          }
+        ]
+      },
+      "lookalikes": [
+        {
+          "place": "market",
+          "things": [
+            {
+              "thing": "balloon",
+              "spot": "sky-left",
+              "count": 1,
+              "color": "pink"
+            },
+            {
+              "thing": "kite",
+              "spot": "sky-right",
+              "count": 1,
+              "color": "green"
+            },
+            {
+              "thing": "bicycle",
+              "spot": "left",
+              "count": 1,
+              "color": "pink"
+            },
+            {
+              "thing": "tree",
+              "spot": "middle",
+              "count": 3,
+              "color": null
+            },
+            {
+              "thing": "cow",
+              "spot": "right",
+              "count": 1,
+              "color": null
+            }
+          ]
+        },
+        {
+          "place": "market",
+          "things": [
+            {
+              "thing": "balloon",
+              "spot": "sky-left",
+              "count": 1,
+              "color": "pink"
+            },
+            {
+              "thing": "kite",
+              "spot": "sky-right",
+              "count": 1,
+              "color": "green"
+            },
+            {
+              "thing": "cow",
+              "spot": "left",
+              "count": 1,
+              "color": null
+            },
+            {
+              "thing": "tree",
+              "spot": "middle",
+              "count": 3,
+              "color": null
+            },
+            {
+              "thing": "bicycle",
+              "spot": "right",
+              "count": 1,
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "place": "market",
+          "things": [
+            {
+              "thing": "balloon",
+              "spot": "sky-left",
+              "count": 1,
+              "color": "pink"
+            },
+            {
+              "thing": "kite",
+              "spot": "sky-right",
+              "count": 1,
+              "color": "green"
+            },
+            {
+              "thing": "bicycle",
+              "spot": "left",
+              "count": 1,
+              "color": "blue"
+            },
+            {
+              "thing": "tree",
+              "spot": "middle",
+              "count": 2,
+              "color": null
+            },
+            {
+              "thing": "cow",
+              "spot": "right",
+              "count": 1,
+              "color": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "picture": {
+        "place": "village",
+        "things": [
+          {
+            "thing": "kite",
+            "spot": "sky-left",
+            "count": 3,
+            "color": "blue"
+          },
+          {
+            "thing": "sun",
+            "spot": "sky-right",
+            "count": 1,
+            "color": null
+          },
+          {
+            "thing": "dog",
+            "spot": "left",
+            "count": 1,
+            "color": null
+          },
+          {
+            "thing": "bus",
+            "spot": "middle",
+            "count": 1,
+            "color": "blue"
+          },
+          {
+            "thing": "auto",
+            "spot": "right",
+            "count": 1,
+            "color": "pink"
+          }
+        ]
+      },
+      "lookalikes": [
+        {
+          "place": "village",
+          "things": [
+            {
+              "thing": "kite",
+              "spot": "sky-left",
+              "count": 3,
+              "color": "blue"
+            },
+            {
+              "thing": "sun",
+              "spot": "sky-right",
+              "count": 1,
+              "color": null
+            },
+            {
+              "thing": "auto",
+              "spot": "left",
+              "count": 1,
+              "color": "pink"
+            },
+            {
+              "thing": "bus",
+              "spot": "middle",
+              "count": 1,
+              "color": "blue"
+            },
+            {
+              "thing": "dog",
+              "spot": "right",
+              "count": 1,
+              "color": null
+            }
+          ]
+        },
+        {
+          "place": "village",
+          "things": [
+            {
+              "thing": "kite",
+              "spot": "sky-left",
+              "count": 2,
+              "color": "blue"
+            },
+            {
+              "thing": "sun",
+              "spot": "sky-right",
+              "count": 1,
+              "color": null
+            },
+            {
+              "thing": "dog",
+              "spot": "left",
+              "count": 1,
+              "color": null
+            },
+            {
+              "thing": "bus",
+              "spot": "middle",
+              "count": 1,
+              "color": "blue"
+            },
+            {
+              "thing": "auto",
+              "spot": "right",
+              "count": 1,
+              "color": "pink"
+            }
+          ]
+        },
+        {
+          "place": "village",
+          "things": [
+            {
+              "thing": "kite",
+              "spot": "sky-left",
+              "count": 3,
+              "color": "green"
+            },
+            {
+              "thing": "sun",
+              "spot": "sky-right",
+              "count": 1,
+              "color": null
+            },
+            {
+              "thing": "dog",
+              "spot": "left",
+              "count": 1,
+              "color": null
+            },
+            {
+              "thing": "bus",
+              "spot": "middle",
+              "count": 1,
+              "color": "blue"
+            },
+            {
+              "thing": "auto",
+              "spot": "right",
+              "count": 1,
+              "color": "pink"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "saidDetailIds": [
+            "place:place:hills",
+            "thing:kite:seen",
+            "thing:balloon:seen",
+            "thing:cow:seen",
+            "thing:auto:seen",
+            "position:auto:middle",
+            "thing:bicycle:seen"
+          ],
+          "isDailyLimitReached": false
+        },
+        "elapsedMs": 24901
+      }
+    ],
+    [
+      {
+        "move": {
+          "saidDetailIds": [
+            "thing:kite:seen",
+            "thing:bicycle:seen",
+            "thing:tree:seen",
+            "position:tree:middle",
+            "thing:cow:seen"
+          ],
+          "isDailyLimitReached": false
+        },
+        "elapsedMs": 32258
+      }
+    ],
+    [
+      {
+        "move": {
+          "saidDetailIds": [
+            "place:place:village",
+            "thing:kite:seen",
+            "count:kite:3",
+            "color:kite:blue",
+            "thing:sun:seen",
+            "thing:bus:seen",
+            "position:bus:middle",
+            "thing:auto:seen",
+            "color:auto:pink",
+            "position:auto:right"
+          ],
+          "isDailyLimitReached": false
+        },
+        "elapsedMs": 28593
+      }
+    ]
+  ]
+}

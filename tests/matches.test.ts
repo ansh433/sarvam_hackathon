@@ -305,3 +305,28 @@ describe("the daily limit on speech sent to Saaras", () => {
     saaras.mockRestore();
   });
 });
+
+describe("a description typed instead of spoken", { timeout: 20_000 }, () => {
+  it("is scored by the server, but only in games where typing is fair", async () => {
+    const phone = await openPhone("Typist");
+    const type = async (gameId: "kya-dekha" | "ruko-mat") => {
+      phone.send({ type: "play_daily", gameId });
+      const { match } = await phone.next("match_found");
+      const { step } = await phone.next("step_started");
+      await waitUntil(step.startsAtMs + 50);
+      const { status } = await fetch(`${origin}/api/matches/${match.matchId}/steps/0/speech`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${phone.token}`, "content-type": "text/plain" },
+        body: "beach market village hills",
+      });
+      return { status, matchId: match.matchId };
+    };
+    expect((await type("kya-dekha")).status).toBe(204);
+    const { finished } = await phone.next("step_finished");
+    const mine = finished.results.find((result) => result.playerId === phone.player.playerId)!;
+    expect(mine.score.points).toBeGreaterThan(0);
+    const rejected = await type("ruko-mat");
+    expect(rejected.status).toBe(400);
+    phone.send({ type: "leave_match", matchId: rejected.matchId });
+  });
+});

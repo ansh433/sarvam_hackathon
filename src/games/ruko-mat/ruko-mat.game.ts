@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { Game, StepOutcome, StepScore, TimedMove } from "../game.ts";
 import type { Speech } from "../speech.ts";
+import { splitWords } from "../spoken-words.ts";
 import type { RukoAnswer, RukoMove, RukoTopic, RukoTopicView } from "./ruko-mat.types.ts";
-import { areWordsChecked, splitWords, wasSaid } from "./surprise-words.ts";
+import { areWordsChecked, wasSaid } from "./surprise-words.ts";
 import { followTalk, TALK_LIMIT_MS } from "./talk.ts";
 
 /** After the minute ends, the recording still has to travel and be listened to. */

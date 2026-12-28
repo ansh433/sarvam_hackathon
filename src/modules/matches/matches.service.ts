@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { TimedMove } from "../../games/game.ts";
 import { GAMES } from "../../games/registry.ts";
-import { SPEECH_SAMPLE_RATE } from "../../games/speech.ts";
+import { SPEECH_SAMPLE_RATE, type Speech } from "../../games/speech.ts";
 import type { MatchMode, MatchView, PlayingStep, PublicPlayer, ServerMessage } from "../../protocol/messages.ts";
 import type { Challenge } from "../challenges/challenges.library.ts";
 import { hasRecording } from "../recordings/recordings.repository.ts";
@@ -135,10 +135,35 @@ export function submitMove(
   return "accepted";
 }
 
+type SpeechInput = { matchId: string; stepIndex: number };
+
 /** The recording becomes a move here and is then thrown away. Only the numbers are saved. */
-export async function submitSpeech(
+export function submitSpeech(
   playerId: string,
-  input: { matchId: string; stepIndex: number; samples: Int16Array },
+  input: SpeechInput & { samples: Int16Array },
+): Promise<SubmitMoveOutcome> {
+  return turnSpeechIntoMove(playerId, input, (elapsedMs) =>
+    // Nobody can have talked for longer than the step has been running.
+    readRecording(input.samples.subarray(0, Math.floor((elapsedMs / 1000) * SPEECH_SAMPLE_RATE))),
+  );
+}
+
+export async function submitTypedSpeech(
+  playerId: string,
+  input: SpeechInput & { text: string },
+): Promise<SubmitMoveOutcome> {
+  if (!findLiveMatch(input.matchId)?.game.canBeTyped) return "invalid_move";
+  return turnSpeechIntoMove(playerId, input, async () => ({
+    levels: [],
+    transcript: input.text,
+    isDailyLimitReached: false,
+  }));
+}
+
+async function turnSpeechIntoMove(
+  playerId: string,
+  input: SpeechInput,
+  readSpeech: (elapsedMs: number) => Promise<Speech>,
 ): Promise<SubmitMoveOutcome> {
   const match = findLiveMatch(input.matchId);
   const seat = match && findLiveSeat(match, playerId);
@@ -150,9 +175,7 @@ export async function submitSpeech(
   seat.hasSentSpeech = true;
 
   const elapsedMs = Date.now() - match.stepStartsAtMs;
-  // Nobody can have talked for longer than the step has been running.
-  const samples = input.samples.subarray(0, Math.floor((elapsedMs / 1000) * SPEECH_SAMPLE_RATE));
-  const speech = await readRecording(samples);
+  const speech = await readSpeech(elapsedMs);
   if (seat.hasLeft || !canStillMove(match, seat, input.stepIndex)) return "too_late";
 
   const move = match.game.readSpeech(match.challenge.steps[input.stepIndex], speech);

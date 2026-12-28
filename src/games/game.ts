@@ -2,7 +2,7 @@ import type { ZodType } from "zod";
 import type { LanguageCode } from "./languages.ts";
 import type { Speech } from "./speech.ts";
 
-export const GAME_IDS = ["dhaba-rush", "ghar-kahan", "ruko-mat", "scam-ya-sach", "mele-mein"] as const;
+export const GAME_IDS = ["dhaba-rush", "ghar-kahan", "ruko-mat", "scam-ya-sach", "mele-mein", "kya-dekha"] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 /** A move and when it was made, on the server's clock, counted from the start of the step. */
@@ -35,6 +35,8 @@ export interface Game<Step, StepView, Move, Answer> {
   viewStep(step: Step): StepView;
   /** Only in games played by talking. Turns what the player said into their move, which is then scored like any other. */
   readSpeech?(step: Step, speech: Speech): Move;
+  /** In a game played by talking, whether typing the words is just as fair. */
+  canBeTyped?: boolean;
   isDoneAfter(moves: TimedMove<Move>[]): boolean;
   /** One score per player, in the same order. Players come together so a game can reward being first. */
   scoreStep(step: Step, movesByPlayer: TimedMove<Move>[][]): StepScore[];

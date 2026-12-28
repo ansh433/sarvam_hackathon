@@ -2,10 +2,12 @@ import { SPEECH_SAMPLE_RATE } from "../../games/speech.ts";
 import { readBodyUpTo } from "../../shared/read-body.ts";
 import { findPlayerOfRequest } from "../players/players.service.ts";
 import { speechParamsSchema } from "./matches.schemas.ts";
-import { type SubmitMoveOutcome, submitSpeech } from "./matches.service.ts";
+import { type SubmitMoveOutcome, submitSpeech, submitTypedSpeech } from "./matches.service.ts";
 
 const LONGEST_RECORDING_SECONDS = 65;
 const MAX_RECORDING_BYTES = LONGEST_RECORDING_SECONDS * SPEECH_SAMPLE_RATE * Int16Array.BYTES_PER_ELEMENT;
+
+const MAX_TYPED_BYTES = 8 * 1024;
 
 const STATUS_BY_OUTCOME: Record<SubmitMoveOutcome, number> = {
   accepted: 204,
@@ -19,6 +21,13 @@ export async function submitSpeechHandler(request: Request, route: { params: Pro
   const player = await findPlayerOfRequest(request);
   if (!player) return Response.json({ error: "unknown_player" }, { status: 401 });
   const params = speechParamsSchema.safeParse(await route.params);
+  if (params.success && request.headers.get("content-type")?.startsWith("text/plain")) {
+    const typed = await readBodyUpTo(request, MAX_TYPED_BYTES);
+    if (!typed) return Response.json({ error: "too_long" }, { status: 400 });
+    const outcome = await submitTypedSpeech(player.playerId, { ...params.data, text: typed.toString("utf8") });
+    return new Response(null, { status: STATUS_BY_OUTCOME[outcome] });
+  }
+
   const body = await readBodyUpTo(request, MAX_RECORDING_BYTES);
   const isWholeSamples = body !== null && body.length % Int16Array.BYTES_PER_ELEMENT === 0;
   if (!params.success || !isWholeSamples) return Response.json({ error: "invalid_recording" }, { status: 400 });

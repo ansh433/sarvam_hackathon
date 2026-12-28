@@ -144,6 +144,15 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
     }
   }
 
+  async function sendTyped(text: string) {
+    setHasMoved(true);
+    try {
+      await sendSpeech(match.matchId, step.stepIndex, text);
+    } catch {
+      setDidSpeechFail(true);
+    }
+  }
+
   const hasFinished = finishedStep !== null;
   useEffect(() => {
     if (!hasFinished) void playVoice(step.startsAtMs);
@@ -181,6 +190,7 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
           });
         }}
         onSpeak={(run) => void sendRun(run)}
+        onType={(text) => void sendTyped(text)}
         onReplay={() => void playVoice(getServerNowMs())}
       />
       {didVoiceFail && !hasFinished && (
@@ -190,7 +200,7 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
       )}
       {didSpeechFail && !hasFinished && (
         <p className="connection-lost" role="alert">
-          Your talk didn't reach us, so this topic won't count.
+          Your words didn't reach us, so this one won't count.
         </p>
       )}
       <AnimatePresence>

@@ -26,19 +26,29 @@ export async function fetchSharedRun(runId: string): Promise<SharedRun | null> {
   return response.json();
 }
 
-/** Sent again if the connection drops, because a run can't be spoken twice. The server counts it once. */
-export async function sendSpeech(matchId: string, stepIndex: number, samples: Int16Array<ArrayBuffer>): Promise<void> {
+/**
+ * A recording, or the same thing typed. Sent again if the connection drops, because a run can't
+ * be spoken twice. The server counts it once.
+ */
+export async function sendSpeech(
+  matchId: string,
+  stepIndex: number,
+  speech: Int16Array<ArrayBuffer> | string,
+): Promise<void> {
   const RETRY_AFTER_MS = [500, 1_500];
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(`/api/matches/${matchId}/steps/${stepIndex}/speech`, {
       method: "POST",
-      headers: { ...authorize(loadToken() ?? ""), "content-type": "application/octet-stream" },
-      body: samples,
+      headers: {
+        ...authorize(loadToken() ?? ""),
+        "content-type": typeof speech === "string" ? "text/plain" : "application/octet-stream",
+      },
+      body: speech,
     }).catch(() => null);
     if (response?.ok) return;
     const retryAfterMs = RETRY_AFTER_MS[attempt];
     const isWorthRetrying = !response || response.status >= 500;
-    if (!isWorthRetrying || retryAfterMs === undefined) throw new Error("The recording didn't reach the server");
+    if (!isWorthRetrying || retryAfterMs === undefined) throw new Error("The speech didn't reach the server");
     await new Promise((done) => setTimeout(done, retryAfterMs));
   }
 }

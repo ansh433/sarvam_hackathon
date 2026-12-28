@@ -1,6 +1,7 @@
 import { dhabaRush } from "./dhaba-rush/dhaba-rush.game.ts";
 import type { Game, GameId } from "./game.ts";
 import { gharKahan } from "./ghar-kahan/ghar-kahan.game.ts";
+import { kyaDekha } from "./kya-dekha/kya-dekha.game.ts";
 import { meleMein } from "./mele-mein/mele-mein.game.ts";
 import { rukoMat } from "./ruko-mat/ruko-mat.game.ts";
 import { scamYaSach } from "./scam-ya-sach/scam-ya-sach.game.ts";
@@ -16,4 +17,5 @@ export const GAMES: Record<GameId, AnyGame> = {
   "ruko-mat": rukoMat,
   "scam-ya-sach": scamYaSach,
   "mele-mein": meleMein,
+  "kya-dekha": kyaDekha,
 };

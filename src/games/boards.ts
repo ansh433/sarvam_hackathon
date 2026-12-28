@@ -4,6 +4,7 @@ import type { SeatStepResult, SeatView } from "../protocol/messages.ts";
 import { DhabaRushBoard } from "./dhaba-rush/DhabaRushBoard.tsx";
 import type { GameId } from "./game.ts";
 import { GharKahanBoard } from "./ghar-kahan/GharKahanBoard.tsx";
+import { KyaDekhaBoard } from "./kya-dekha/KyaDekhaBoard.tsx";
 import { MeleMeinBoard } from "./mele-mein/MeleMeinBoard.tsx";
 import { RukoMatBoard } from "./ruko-mat/RukoMatBoard.tsx";
 import { ScamYaSachBoard } from "./scam-ya-sach/ScamYaSachBoard.tsx";
@@ -22,6 +23,8 @@ export type BoardProps<StepView, Move, Answer> = {
   onMove: (move: Move) => void;
   /** In games played by talking, this replaces onMove. */
   onSpeak: (run: SpokenRun) => void;
+  /** The same thing typed, in games where that is just as fair. */
+  onType: (text: string) => void;
   onReplay: () => void;
 };
 
@@ -33,4 +36,5 @@ export const BOARDS: Record<GameId, ComponentType<BoardProps<any, any, any>>> = 
   "ruko-mat": RukoMatBoard,
   "scam-ya-sach": ScamYaSachBoard,
   "mele-mein": MeleMeinBoard,
+  "kya-dekha": KyaDekhaBoard,
 };
