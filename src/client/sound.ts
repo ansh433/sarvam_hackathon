@@ -83,6 +83,14 @@ export const effects = {
     playTone({ hz: 520, lengthSeconds: 0.06 });
     vibrate(8);
   },
+  /** Two short toots and a long one, like a highway truck. */
+  horn() {
+    [0, 0.13, 0.26].forEach((atSeconds, i) => {
+      const lengthSeconds = i === 2 ? 0.42 : 0.1;
+      for (const hz of [311, 392, 466]) playTone({ hz, atSeconds, lengthSeconds, wave: "sawtooth", volume: 0.07 });
+    });
+    vibrate([25, 60, 25, 60, 90]);
+  },
   /** Climbs with the count, so a full plate sounds full. */
   addFood(count: number) {
     playTone({ hz: 420 + count * 70, lengthSeconds: 0.09 });
@@ -102,6 +110,10 @@ export const effects = {
   },
   countdown() {
     playTone({ hz: 440, lengthSeconds: 0.1 });
+  },
+  go() {
+    playTone({ hz: 880, lengthSeconds: 0.16 });
+    vibrate(45);
   },
   slam() {
     playTone({ hz: 90, wave: "sawtooth", lengthSeconds: 0.25, volume: 0.2 });

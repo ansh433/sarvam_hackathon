@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { PLAYER_LOOKS } from "../../art/characters.ts";
 import type { MatchView, RivalKind, SeatView } from "../../protocol/messages.ts";
 import { Bust } from "../parts/Drawing.tsx";
+import { TrafficLight } from "../parts/TrafficLight.tsx";
 import { getServerNowMs } from "../server-clock.ts";
 import { effects } from "../sound.ts";
 
@@ -21,10 +22,15 @@ type VersusScreenProps = { match: MatchView; me: SeatView; rival: SeatView; star
 export function VersusScreen({ match, me, rival, startsAtMs }: VersusScreenProps) {
   const secondsLeft = useSecondsLeft(startsAtMs);
 
+  const [hasLanded, setHasLanded] = useState(false);
+
   useEffect(() => {
-    const SLAM_LANDS_MS = 480;
-    const slam = setTimeout(effects.slam, SLAM_LANDS_MS);
-    return () => clearTimeout(slam);
+    const FACES_LAND_MS = 480;
+    const landing = setTimeout(() => {
+      effects.slam();
+      setHasLanded(true);
+    }, FACES_LAND_MS);
+    return () => clearTimeout(landing);
   }, []);
   useEffect(() => {
     if (secondsLeft > 0 && secondsLeft <= COUNT_FROM) effects.countdown();
@@ -35,14 +41,18 @@ export function VersusScreen({ match, me, rival, startsAtMs }: VersusScreenProps
       <Side seat={me} side="top" label="you" />
       <Side seat={rival} side="bottom" label={KIND_LABELS[rival.kind]} />
       <motion.div
-        className="versus-mark"
-        initial={{ scale: 5, opacity: 0, rotate: 40 }}
-        animate={{ scale: 1, opacity: 1, rotate: -8 }}
-        transition={{ delay: 0.3, type: "spring", stiffness: 420, damping: 19 }}
+        className="versus-light"
+        initial={{ y: "-90dvh", rotate: -30 }}
+        animate={{ y: 0, rotate: -13 }}
+        transition={{ delay: 0.15, type: "spring", stiffness: 210, damping: 17 }}
       >
-        <motion.span key={secondsLeft} initial={{ scale: 1.8 }} animate={{ scale: 1 }}>
-          {secondsLeft > COUNT_FROM ? "vs" : Math.max(1, secondsLeft)}
-        </motion.span>
+        <TrafficLight light={hasLanded ? "yellow" : "red"}>
+          {hasLanded && (
+            <motion.b className="lamp-count" key={secondsLeft} initial={{ scale: 1.9 }} animate={{ scale: 1 }}>
+              {secondsLeft > COUNT_FROM ? "vs" : Math.max(1, secondsLeft)}
+            </motion.b>
+          )}
+        </TrafficLight>
       </motion.div>
     </main>
   );

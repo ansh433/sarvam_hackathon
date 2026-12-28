@@ -57,6 +57,8 @@ export function drawBust(look: Look, mood: Mood = "happy"): string {
  ${look.dupatta?`<path d="M14 132C18 96 16 14 60 4c44 10 42 92 46 128H92C92 84 96 26 60 20 24 26 28 84 28 132z" fill="${look.dupatta}"/><path d="M100 100c2 12 4 22 6 32H92c1-10 1-22 1-32z" fill="#0002"/>`:""}`;
 }
 
-export function placeBust(look: Look, x: number, y: number, scale: number, mood: Mood = "happy"): string {
-  return `<g transform="translate(${x} ${y}) scale(${scale})">${drawBust(look, mood)}</g>`;
+/** A bust with a thick paper edge, like a figure cut out for a collage. */
+export function placeCutout(look: Look, x: number, y: number, scale: number, mood: Mood = "happy"): string {
+  const drawing = drawBust(look, mood);
+  return `<g transform="translate(${x} ${y}) scale(${scale})"><g stroke="#fff" stroke-width="9" stroke-linejoin="round">${drawing}</g>${drawing}</g>`;
 }

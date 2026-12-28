@@ -1,43 +1,59 @@
 import type { GameId } from "../games/game.ts";
 import { STATES } from "../games/ghar-kahan/state-map.ts";
-import { placeBust } from "./bust.ts";
+import { placeCutout } from "./bust.ts";
 import { CUSTOMER_LOOKS, MAA_LOOK } from "./characters.ts";
-import { placeFood } from "./food.ts";
+import { placeFoodCutout } from "./food.ts";
+import { PAINT, drawGarland, drawLotus, drawStarburst, drawSunburst } from "./ornament.ts";
 
 /** Backgrounds in a 400 by 240 box. */
-export const DHABA_WALL = `<rect width="400" height="240" fill="#0c9a92"/><path d="M0 150h400v90H0z" fill="#077b77"/><path d="M0 146h400v6H0z" fill="#ffc21a"/>
- <g fill="#ffd45c">${[20,60,100,140,180,220,260,300,340,380].map((x,i)=>`<circle cx="${x}" cy="${20+Math.sin(i*.7)*7}" r="6"/>`).join("")}</g>
- <path d="M0 16Q50 34 100 16T200 18 300 14 400 20" stroke="#054e4c" stroke-width="2.500" fill="none"/>
- <g fill="#0a857f"><path d="M22 60h66v70H22zM312 60h66v70h-66z"/></g>
- <g>${[0,1,2].map(i=>`<ellipse cx="${36+i*19}" cy="86" rx="8" ry="16" fill="#dfe7ea"/><ellipse cx="${326+i*19}" cy="86" rx="8" ry="16" fill="#dfe7ea"/>`).join("")}<path d="M22 102h66v5H22zM312 102h66v5h-66z" fill="#ff7a3d"/></g>`;
+/** Behind the customer. Kept to two close colours so the customer and the order stand out. */
+export function drawDhabaBackdrop(color: string, rayColor: string): string {
+  return `<rect width="400" height="240" fill="${color}"/>` + drawSunburst(200, 170, 420, 18, rayColor);
+}
+
+const drawCornerFlowers = () => drawLotus(34, 236, 0.72) + drawLotus(366, 236, 0.72);
 
 const dhabaScene =
-  DHABA_WALL +
-  placeBust(CUSTOMER_LOOKS.g2!, 20, 64, 1) +
-  placeBust(CUSTOMER_LOOKS.g3!, 140, 50, 1.12) +
-  placeBust(CUSTOMER_LOOKS.g1!, 272, 64, 1) +
-  `<path d="M0 192h400v48H0z" fill="#c5281a"/><path d="M0 186h400v10H0z" fill="#ff7a3d"/>` +
-  (["chai", "samosa", "dosa", "idli", "lassi"] as const).map((food, i) => placeFood(food, 18 + i * 76, 166, 0.98)).join("");
+  `<rect width="400" height="240" fill="${PAINT.red}"/>` +
+  drawSunburst(200, 128, 330, 18, "#f0333c") +
+  drawStarburst(200, 132, 116, 22, PAINT.yellow, 0.88) +
+  drawStarburst(200, 132, 100, 22, PAINT.orange, 0.88) +
+  placeCutout(CUSTOMER_LOOKS.g2!, 12, 92, 1.06) +
+  placeCutout(CUSTOMER_LOOKS.g4!, 262, 92, 1.06) +
+  placeCutout(CUSTOMER_LOOKS.g3!, 126, 54, 1.24) +
+  drawGarland(0, 200, 6, 26, 13, 9) +
+  drawGarland(200, 400, 6, 26, 13, 9) +
+  `<path d="M0 214h400v26H0z" fill="${PAINT.blue}"/><path d="M0 210h400v5H0z" fill="${PAINT.yellow}"/>` +
+  placeFoodCutout("samosa", 22, 166, 1.1, -10) +
+  placeFoodCutout("lassi", 110, 158, 1.16, 6) +
+  placeFoodCutout("chai", 230, 158, 1.16, -6) +
+  placeFoodCutout("idli", 308, 172, 1.02, 8);
 
 const gharScene =
-  `<rect width="400" height="240" fill="#2740d9"/><circle cx="330" cy="40" r="150" fill="#3350ee"/>` +
+  `<rect width="400" height="240" fill="${PAINT.blue}"/>` +
+  drawSunburst(118, 130, 420, 20, "#3344f0") +
+  drawStarburst(118, 138, 112, 20, PAINT.pink, 0.88) +
+  drawStarburst(118, 138, 96, 20, PAINT.yellow, 0.88) +
   Object.entries(STATES)
-    .map(([code, { column, row }]) => {
-      const fill = code === "MH" ? "#7be04a" : "#ffe9b8";
-      return `<rect x="${150 + column * 27}" y="${14 + row * 31}" width="24" height="27" rx="7" fill="${fill}"/>`;
+    .map(([code, { column, row }], i) => {
+      const fill = code === "MH" ? "#7be04a" : [PAINT.cream, "#ffb1d3", PAINT.yellow][i % 3];
+      return `<rect x="${196 + column * 23}" y="${28 + row * 26}" width="20" height="23" rx="6" fill="${fill}"/>`;
     })
     .join("") +
-  `<path d="M112 128Q150 70 214 146" stroke="#ff5a36" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round" fill="none"/>` +
-  placeBust(MAA_LOOK, -14, 74, 1.32);
+  `<path d="M186 92Q214 52 246 130" stroke="#fff" stroke-width="5" stroke-dasharray="1 10" stroke-linecap="round" fill="none"/>` +
+  placeCutout(MAA_LOOK, 36, 62, 1.38) +
+  drawGarland(0, 200, 4, 22, 13, 8) +
+  drawGarland(200, 400, 4, 22, 13, 8) +
+  drawCornerFlowers();
 
 export const GAME_SCENES: Record<GameId, string> = {
   "dhaba-rush": dhabaScene,
   "ghar-kahan": gharScene,
 };
 
-export type GameColors = { background: string; deep: string; pop: string };
+export type GameColors = { background: string; rays: string; pop: string };
 
 export const GAME_COLORS: Record<GameId, GameColors> = {
-  "dhaba-rush": { background: "#0c9a92", deep: "#066b69", pop: "#e63322" },
-  "ghar-kahan": { background: "#2740d9", deep: "#1a2ba0", pop: "#ff5a36" },
+  "dhaba-rush": { background: PAINT.red, rays: "#f0333c", pop: PAINT.green },
+  "ghar-kahan": { background: PAINT.blue, rays: "#3344f0", pop: PAINT.pink },
 };

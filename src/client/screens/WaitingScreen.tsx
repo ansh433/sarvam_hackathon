@@ -6,6 +6,7 @@ import { PLAYER_FACES } from "../../protocol/faces.ts";
 import type { PublicPlayer } from "../../protocol/messages.ts";
 import { Button, CloseButton } from "../parts/Button.tsx";
 import { Avatar, Bust } from "../parts/Drawing.tsx";
+import { TrafficLight } from "../parts/TrafficLight.tsx";
 import { getServerNowMs } from "../server-clock.ts";
 import type { Lobby } from "../server-state.ts";
 import { getRoomUrl, shareLink, type ShareOutcome } from "../share.ts";
@@ -21,7 +22,7 @@ export function WaitingScreen({ lobby, me, onPlayRecording, onCancel }: WaitingS
       <CloseButton onClick={onCancel} label="Stop waiting" />
       <div className="waiting-pair">
         <Avatar face={me.face} />
-        <em>vs</em>
+        <TrafficLight light="red" />
         {lobby.kind === "waiting_for_host" ? <Avatar face={lobby.host.face} /> : <ShufflingFaces />}
       </div>
       {lobby.kind === "queue" && <QueueStatus lobby={lobby} onPlayRecording={onPlayRecording} />}

@@ -4,13 +4,14 @@ import { GAME_DETAILS } from "../../games/game-details.ts";
 import type { GameId } from "../../games/game.ts";
 import { Button, CloseButton } from "../parts/Button.tsx";
 import { Scene } from "../parts/Drawing.tsx";
+import { Signboard } from "../parts/Signboard.tsx";
 
 export type WayToPlay = "daily" | "stranger" | "friend";
 
 type GameSheetProps = { gameId: GameId; onPlay: (way: WayToPlay) => void; onClose: () => void };
 
 export function GameSheet({ gameId, onPlay, onClose }: GameSheetProps) {
-  const { name, howToPlay } = GAME_DETAILS[gameId];
+  const { howToPlay } = GAME_DETAILS[gameId];
   return (
     <main className={`screen sheet ${gameId}`}>
       <div className="sheet-art">
@@ -23,7 +24,7 @@ export function GameSheet({ gameId, onPlay, onClose }: GameSheetProps) {
         animate={{ y: 0 }}
         transition={{ type: "spring", stiffness: 240, damping: 24 }}
       >
-        <h1>{name}</h1>
+        <Signboard gameId={gameId} as="h1" />
         <p className="lead">{howToPlay}</p>
         <div className="ways">
           <Button onClick={() => onPlay("daily")}>

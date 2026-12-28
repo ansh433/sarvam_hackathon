@@ -1,12 +1,12 @@
 :root {
-  --ink: #2a1233;
+  --ink: #1b0b2e;
   --paper: #fff8ea;
-  --gold: #ffc21a;
+  --gold: #ffd400;
   --right: #7be04a;
   --side: clamp(16px, 5vw, 24px);
 }
-.dhaba-rush { --bg: #0c9a92; --deep: #066b69; --pop: #e63322; }
-.ghar-kahan { --bg: #2740d9; --deep: #1a2ba0; --pop: #ff5a36; }
+.dhaba-rush { --bg: #d9141e; --deep: #8f0a1f; --pop: #0a8040; }
+.ghar-kahan { --bg: #1c2bd6; --deep: #111a94; --pop: #f0177a; }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
@@ -45,6 +45,7 @@ svg { display: block; }
   text-decoration: none;
   box-shadow: 0 6px 0 rgb(0 0 0 / .32);
 }
+.button { border: 3px solid var(--ink); }
 .button.white { background: #fff; }
 .button.ghost { background: rgb(0 0 0 / .24); color: #fff; }
 .button:disabled { opacity: .5; }
@@ -79,5 +80,60 @@ svg { display: block; }
 .notice b { color: var(--gold); font-size: 20px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .eyes, .talking .mouth, .waves i, .rays { animation: none !important; }
+  .eyes, .talking .mouth, .waves i, .rays, .nimbu, .auto, .lit { animation: none !important; }
 }
+
+/* Painted lettering: a dark outline, then a solid edge falling away below it. */
+.painted {
+  font-family: Modak, "Baloo 2", sans-serif;
+  font-weight: 400;
+  color: #ffd400;
+  -webkit-text-stroke: .12em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 .03em 0 var(--edge), 0 .06em 0 var(--edge), 0 .09em 0 var(--edge), 0 .12em 0 var(--edge), 0 .15em 0 var(--ink);
+  --edge: #d9141e;
+  line-height: 1.15;
+}
+.ribbon {
+  display: inline-block;
+  position: relative;
+  font: 700 26px/1 Khand, "Baloo 2", sans-serif;
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 30px 5px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%);
+}
+.signboard { display: flex; align-items: baseline; gap: .16em; font-size: clamp(58px, 18vw, 86px); line-height: 1; white-space: nowrap; }
+.signboard .english { --edge: #1c2bd6; color: #fff; font-size: .84em; }
+
+/* A perforated postage stamp. */
+.stamp {
+  --hole: 7px;
+  background: radial-gradient(circle at 50% 60%, #ffd400 0 46%, #19b5e6 47%) content-box, #fff;
+  padding: calc(var(--hole) + 3px);
+  mask: conic-gradient(#000 0 0) content-box, radial-gradient(circle var(--hole) at center, transparent 56%, #000 60%) calc(var(--hole) * -1) calc(var(--hole) * -1) / calc(var(--hole) * 2) calc(var(--hole) * 2);
+  overflow: hidden;
+}
+.sunburst { transform-box: fill-box; transform-origin: center; }
+
+/* A band of truck border along an edge. */
+.dhaba-counter::before, .street::before, .promise::before, .sheet-art::after { content: ""; display: block; height: 24px; background: var(--border-strip) 50% 0 repeat-x; }
+.dhaba-counter::before { margin-inline: calc(-1 * var(--side)); }
+.promise::before { margin: 0 -50vw 18px; }
+.street::before { margin-bottom: 26px; }
+.sheet-art::after { position: absolute; inset: auto 0 0; }
+
+/* The way into every game */
+.horn-button { width: 100%; border: 3px solid var(--ink); border-radius: 14px; background: repeating-linear-gradient(-45deg, #d9141e 0 12px, #ffd400 12px 24px); padding: 7px; box-shadow: 0 6px 0 rgb(0 0 0 / .4); }
+.horn-words { display: flex; justify-content: center; align-items: center; gap: .22em; background: #ffd400; color: #d9141e; border-radius: 6px 6px 0 0; padding: 8px 4px 0; font: 700 clamp(34px, 10.5vw, 46px)/1 Khand, sans-serif; white-space: nowrap; }
+.horn-words i { font: 400 1em/1 Modak, sans-serif; color: #fff; -webkit-text-stroke: .14em var(--ink); paint-order: stroke fill; rotate: -8deg; }
+.horn-button small { display: block; background: #ffd400; color: var(--ink); border-radius: 0 0 6px 6px; font-size: 16px; font-weight: 700; line-height: 1.1; padding: 0 6px 5px; }
+
+.traffic-light { display: flex; flex-direction: column; gap: 6px; padding: 9px; background: var(--ink); border: 5px solid #ffd400; border-radius: 34px; box-shadow: 0 0 0 5px #d9141e, 0 0 0 9px var(--ink), 0 14px 0 4px rgb(0 0 0 / .3); }
+.lamp { position: relative; display: grid; place-items: center; width: 74px; aspect-ratio: 1; border-radius: 50%; }
+.lamp > * { grid-area: 1 / 1; }
+.lamp-flower { width: 100%; }
+.lamp-count { position: relative; font: 400 clamp(38px, 11vw, 56px)/1 Modak, sans-serif; color: #fff; -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; padding-top: .12em; white-space: nowrap; }
+.lamp.red.lit { background: radial-gradient(#ff243690, transparent 72%); }
+.lamp.yellow.lit { background: radial-gradient(#ffd40090, transparent 72%); }
+.lamp.green.lit { background: radial-gradient(#3cff8690, transparent 72%); }

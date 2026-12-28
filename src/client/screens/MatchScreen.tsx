@@ -7,6 +7,7 @@ import { Button, CloseButton } from "../parts/Button.tsx";
 import { popPetalsAt } from "../parts/celebrate.ts";
 import { CountUp } from "../parts/CountUp.tsx";
 import { Avatar } from "../parts/Drawing.tsx";
+import { TrafficLight } from "../parts/TrafficLight.tsx";
 import { getServerNowMs } from "../server-clock.ts";
 import type { MatchState } from "../server-state.ts";
 import { effects, playClipAt, stopClip } from "../sound.ts";
@@ -54,12 +55,38 @@ export function MatchScreen({ matchState, myPlayerId, isConnected, send, onLeave
         myPlayerId={myPlayerId}
         send={send}
       />
+      {step.stepIndex === 0 && <GreenLight startedAtMs={step.startsAtMs} />}
       {!isConnected && (
         <p className="connection-lost" role="status">
           Connection dropped. Getting you back in.
         </p>
       )}
     </main>
+  );
+}
+
+const GREEN_LIGHT_SECONDS = 1.1;
+
+/** Turns green over the first step, then swings out of the way. It never blocks a tap. */
+function GreenLight({ startedAtMs }: { startedAtMs: number }) {
+  const [isJustStarted] = useState(() => getServerNowMs() - startedAtMs < GREEN_LIGHT_SECONDS * 1000);
+  useEffect(() => {
+    if (isJustStarted) effects.go();
+  }, [isJustStarted]);
+
+  if (!isJustStarted) return null;
+  return (
+    <motion.div
+      className="versus-light going"
+      aria-hidden="true"
+      initial={{ y: 0, rotate: -13, opacity: 1 }}
+      animate={{ y: [0, 0, "-90dvh"], rotate: [-13, -13, 20], opacity: [1, 1, 0] }}
+      transition={{ duration: GREEN_LIGHT_SECONDS, times: [0, 0.55, 1], ease: "easeIn" }}
+    >
+      <TrafficLight light="green">
+        <b className="lamp-count">चलो!</b>
+      </TrafficLight>
+    </motion.div>
   );
 }
 

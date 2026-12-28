@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { CUSTOMER_LOOKS } from "../../art/characters.ts";
-import { DHABA_WALL } from "../../art/scenes.ts";
+import { drawGarland, drawLotus } from "../../art/ornament.ts";
+import { drawDhabaBackdrop } from "../../art/scenes.ts";
 import {
   FOOD_IDS,
   MAX_OF_ONE_FOOD,
@@ -13,7 +14,7 @@ import {
 } from "../../games/dhaba-rush/dhaba-rush.types.ts";
 import { LANGUAGE_NAMES } from "../../games/languages.ts";
 import { Button } from "../parts/Button.tsx";
-import { Bust, Food, Scene } from "../parts/Drawing.tsx";
+import { Bust, Drawing, Food, Scene } from "../parts/Drawing.tsx";
 import { effects } from "../sound.ts";
 import type { BoardProps } from "./board.ts";
 import { SpeechBubble } from "./SpeechBubble.tsx";
@@ -22,6 +23,16 @@ type Flight = { id: number; food: FoodId; from: DOMRect; to: DOMRect };
 
 /** More than this many drawings of one food no longer fit on the plate, so the count tells the rest. */
 const MAX_DRAWN_PER_FOOD = 4;
+
+/** Each customer changes the light, so a new order feels like a new scene. */
+const BACKDROPS: Record<string, string> = {
+  g1: drawDhabaBackdrop("#0f9f5b", "#14b369"),
+  g2: drawDhabaBackdrop("#1c2bd6", "#2c3df0"),
+  g3: drawDhabaBackdrop("#f0177a", "#ff3890"),
+  g4: drawDhabaBackdrop("#ff7a00", "#ff9224"),
+};
+const GARLAND_ART = drawGarland(0, 200, 4, 26, 13, 10) + drawGarland(200, 400, 4, 26, 13, 10);
+const LOTUS_ART = drawLotus(60, 62, 1);
 
 export function DhabaRushBoard(props: BoardProps<DhabaOrderView, DhabaMove, DhabaAnswer>) {
   const { stepView, answer, results, myPlayerId, isSpeaking, canMove, onMove, onReplay } = props;
@@ -57,7 +68,10 @@ export function DhabaRushBoard(props: BoardProps<DhabaOrderView, DhabaMove, Dhab
   return (
     <div className="dhaba-board">
       <div className="dhaba-scene">
-        <Scene art={DHABA_WALL} />
+        <Scene art={BACKDROPS[stepView.customer] ?? BACKDROPS.g1!} />
+        <Drawing className="garland" viewBox="0 -8 400 52" art={GARLAND_ART} />
+        <Drawing className="scene-lotus left" viewBox="0 0 120 80" art={LOTUS_ART} />
+        <Drawing className="scene-lotus right" viewBox="0 0 120 80" art={LOTUS_ART} />
         <SpeechBubble isSpeaking={isSpeaking} onReplay={onReplay} answer={answer}>
           {LANGUAGE_NAMES[stepView.language]}
         </SpeechBubble>
@@ -135,7 +149,7 @@ export function DhabaRushBoard(props: BoardProps<DhabaOrderView, DhabaMove, Dhab
                 <motion.button
                   type="button"
                   key={food}
-                  className="menu-food"
+                  className={`menu-food ${food}`}
                   aria-label={`Add one ${food}`}
                   disabled={!canMove}
                   onClick={(event) => addFood(food, event.currentTarget)}
@@ -145,7 +159,7 @@ export function DhabaRushBoard(props: BoardProps<DhabaOrderView, DhabaMove, Dhab
                   transition={{ type: "spring", stiffness: 420, damping: 22, delay: i * 0.035 }}
                 >
                   <Food food={food} />
-                  {food}
+                  <span>{food}</span>
                 </motion.button>
               ))}
             </div>

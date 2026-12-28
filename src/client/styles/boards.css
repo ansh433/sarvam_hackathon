@@ -13,12 +13,16 @@
 .dhaba-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dhaba-scene { flex: 1; min-height: 130px; position: relative; overflow: hidden; }
 .dhaba-scene > .scene-art { position: absolute; inset: 0; }
-.dhaba-scene .bubble { position: absolute; z-index: 2; top: 12px; left: 50%; translate: -50% 0; width: max-content; max-width: 92%; }
-.customer { position: absolute; left: 0; right: 0; bottom: -4px; height: 76%; display: grid; place-items: end center; }
+.dhaba-scene .bubble { position: absolute; z-index: 2; top: 30px; border: 3px solid var(--ink); left: 50%; translate: -50% 0; width: max-content; max-width: 92%; }
+.garland { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+.scene-lotus { position: absolute; bottom: 14px; width: 26%; max-width: 130px; }
+.scene-lotus.left { left: -7%; }
+.scene-lotus.right { right: -7%; }
+.customer { position: absolute; left: 0; right: 0; bottom: -4px; height: 72%; display: flex; justify-content: center; align-items: flex-end; }
 .customer > div { height: 100%; aspect-ratio: 120 / 132; }
-.dhaba-counter { flex: none; position: relative; background: #c5281a; border-top: 10px solid #ff7a3d; padding: 0 var(--side) calc(16px + env(safe-area-inset-bottom)); }
+.dhaba-counter { flex: none; position: relative; background: #d9141e; padding: 0 var(--side) calc(16px + env(safe-area-inset-bottom)); }
 .dhaba-counter > * { max-width: 500px; margin-inline: auto; }
-.thali { min-height: 94px; margin-top: -22px; border-radius: 47px; padding: 8px 20px; background: #e9eef0; border: 7px solid #b9c6cb; color: var(--ink); display: flex; justify-content: center; align-items: center; gap: 4px; position: relative; }
+.thali { min-height: 94px; margin-top: -30px; border-radius: 47px; padding: 8px 20px; background: radial-gradient(#fff, #dfe8ec); border: 7px double #8fa1a9; outline: 3px solid var(--ink); color: var(--ink); display: flex; justify-content: center; align-items: center; gap: 4px; position: relative; }
 .thali-empty { font-weight: 700; font-size: 18px; }
 .thali-pile { position: relative; width: 66px; height: 68px; flex: 0 1 auto; }
 .pile { display: grid; place-items: end center; height: 100%; }
@@ -26,10 +30,17 @@
 .food { width: 100%; height: auto; }
 .thali-pile b { position: absolute; right: -2px; top: -8px; min-width: 28px; height: 28px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 18px; line-height: 31px; font-weight: 800; }
 .number-hints { display: flex; justify-content: center; gap: 6px; margin-block: 10px; }
-.number-hints span { background: rgb(0 0 0 / .26); border-radius: 10px; padding: 3px 10px 0; font-weight: 700; font-size: 16px; }
+.number-hints span { background: #1c2bd6; border: 2px solid #fff; border-radius: 6px; padding: 3px 9px 0; font: 700 18px/1.25 Khand, sans-serif; }
 .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
-.menu-food { background: var(--paper); color: var(--ink); border-radius: 18px; padding: 7px 4px 3px; font-weight: 700; font-size: 17px; line-height: 1.2; text-transform: capitalize; box-shadow: 0 5px 0 #7d140b; }
-.menu-food .food { width: auto; height: clamp(40px, 7.6dvh, 66px); margin-inline: auto; }
+.menu-food { background: repeating-conic-gradient(from 0deg at 50% 45%, rgb(255 255 255 / .3) 0 11.25deg, transparent 11.25deg 22.5deg) var(--label); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 6px 0 0; box-shadow: 0 5px 0 var(--ink); overflow: hidden; }
+.menu-food.chai { --label: #ffd400; }
+.menu-food.samosa { --label: #ff8cc0; }
+.menu-food.roti { --label: #4fc9f0; }
+.menu-food.lassi { --label: #6fd98f; }
+.menu-food.dosa { --label: #c39bf5; }
+.menu-food.idli { --label: #ffa24d; }
+.menu-food span { display: block; background: #fff; border-top: 3px solid var(--ink); margin-top: 4px; font: 700 21px/1 Khand, sans-serif; padding: 5px 0 1px; text-transform: capitalize; }
+.menu-food .food { width: auto; height: clamp(38px, 7dvh, 62px); margin-inline: auto; }
 .flying-food { position: fixed; z-index: 9; top: 0; left: 0; width: 52px; pointer-events: none; }
 .dhaba-counter:has(.checked-food) { padding-bottom: 122px; }
 .checked-food { flex: 1 1 0; max-width: 84px; border-radius: 16px; padding: 5px 4px 2px; text-align: center; position: relative; line-height: 1; }

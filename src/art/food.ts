@@ -10,6 +10,7 @@ export const FOOD_ART: Record<FoodId, string> = {
  idli:`<ellipse cx="32" cy="48" rx="30" ry="10" fill="#4d9b2f"/><ellipse cx="22" cy="42" rx="16" ry="10" fill="#d9d2c4"/><ellipse cx="22" cy="38" rx="16" ry="9" fill="#fff"/><ellipse cx="43" cy="42" rx="16" ry="10" fill="#d9d2c4"/><ellipse cx="43" cy="38" rx="16" ry="9" fill="#fff"/><ellipse cx="32" cy="30" rx="16" ry="10" fill="#e6dfd2"/><ellipse cx="32" cy="26" rx="16" ry="9" fill="#fffdf6"/>`
 };
 
-export function placeFood(food: FoodId, x: number, y: number, scale: number): string {
-  return `<g transform="translate(${x} ${y}) scale(${scale})">${FOOD_ART[food]}</g>`;
+export function placeFoodCutout(food: FoodId, x: number, y: number, scale: number, turn: number): string {
+  const drawing = FOOD_ART[food];
+  return `<g transform="translate(${x} ${y}) rotate(${turn} ${32 * scale} ${32 * scale}) scale(${scale})"><g stroke="#fff" stroke-width="6" stroke-linejoin="round">${drawing}</g>${drawing}</g>`;
 }

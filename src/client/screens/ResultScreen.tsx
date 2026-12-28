@@ -42,13 +42,14 @@ export function ResultScreen({ match, result, myPlayerId, onPlayAgain, onOpenRan
     <main className={`screen result ${match.gameId} ${outcome}`}>
       <div className="result-top">
         <CloseButton onClick={onClose} label="Back to all games" />
-        {outcome === "won" && <div className="rays" aria-hidden="true" />}
+        <div className="rays" aria-hidden="true" />
         <motion.h1
           initial={{ scale: 0, rotate: -14 }}
           animate={{ scale: 1, rotate: outcome === "won" ? -4 : 0 }}
           transition={{ type: "spring", stiffness: 280, damping: 12 }}
         >
-          {{ won: "You won!", lost: `${rival.name} got you`, tie: "Dead heat!" }[outcome]}
+          <span className="painted">{{ won: "जीत!", lost: "उफ़!", tie: "बराबर!" }[outcome]}</span>
+          <small className="ribbon">{{ won: "You won", lost: `${rival.name} got you`, tie: "Dead heat" }[outcome]}</small>
         </motion.h1>
         <div className="finalists">
           {[mine, theirs].map((standing, i) => {
@@ -62,7 +63,9 @@ export function ResultScreen({ match, result, myPlayerId, onPlayAgain, onOpenRan
                 animate={{ y: 0 }}
                 transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.12 * i }}
               >
-                <Bust look={PLAYER_LOOKS[seat.face]} mood={isBest ? "happy" : "upset"} />
+                <div className="stamp">
+                  <Bust look={PLAYER_LOOKS[seat.face]} mood={isBest ? "happy" : "upset"} />
+                </div>
                 <p>
                   {i === 0 ? "You" : seat.name}
                   <b>

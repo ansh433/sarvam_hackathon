@@ -7,6 +7,7 @@ import { fetchSharedRun } from "../api.ts";
 import { Button, CloseButton } from "../parts/Button.tsx";
 import { CountUp } from "../parts/CountUp.tsx";
 import { Bust } from "../parts/Drawing.tsx";
+import { HornButton } from "../parts/HornButton.tsx";
 import { OutcomeTiles } from "../parts/OutcomeTiles.tsx";
 
 type LoadedRun = { status: "loading" } | { status: "ready"; run: SharedRun } | { status: "missing" } | { status: "failed" };
@@ -69,10 +70,7 @@ export function DareScreen({ runId, onAccept, onClose }: { runId: string; onAcce
           <br />
           {howToPlay}
         </p>
-        <Button onClick={onAccept}>
-          Beat {player.name}
-          <small>About a minute, no sign-up. Sound on!</small>
-        </Button>
+        <HornButton hint={`Beat ${player.name}. One minute, sound on, no sign-up`} onClick={onAccept} />
       </div>
     </main>
   );

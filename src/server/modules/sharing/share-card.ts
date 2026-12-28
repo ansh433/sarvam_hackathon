@@ -1,12 +1,20 @@
-import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
-import { drawBust } from "../../../art/bust.ts";
+import { placeCutout } from "../../../art/bust.ts";
 import { PLAYER_LOOKS } from "../../../art/characters.ts";
-import { GAME_COLORS, GAME_SCENES } from "../../../art/scenes.ts";
-import { BRAND_NAME } from "../../../brand.ts";
+import {
+  FRAME_TILE,
+  PAINT,
+  drawFrame,
+  drawGarland,
+  drawStarburst,
+  drawSunburst,
+} from "../../../art/ornament.ts";
+import { GAME_COLORS } from "../../../art/scenes.ts";
+import { BRAND_NAME_HINDI } from "../../../brand.ts";
 import { GAME_DETAILS } from "../../../games/game-details.ts";
 import type { StepOutcome } from "../../../games/game.ts";
 import type { Run } from "../runs/runs.types.ts";
+import { outlineText } from "./lettering.ts";
 
 export const CARD_SHAPES = ["link", "story"] as const;
 /** "link" is the preview inside a chat. "story" fills a phone screen for a status or story. */
@@ -15,83 +23,87 @@ export type CardShape = (typeof CARD_SHAPES)[number];
 export const LINK_CARD_SIZE = { width: 1200, height: 630 };
 const STORY_CARD_SIZE = { width: 1080, height: 1920 };
 
-const FONT = `font-family="Baloo 2" font-weight="800"`;
-const FONT_FILE = fileURLToPath(
-  import.meta.resolve("@expo-google-fonts/baloo-2/800ExtraBold/Baloo2_800ExtraBold.ttf"),
-);
-
-const OUTCOME_COLORS: Record<StepOutcome, string> = { perfect: "#7be04a", partial: "#ffc21a", missed: "#ffffff40" };
+const OUTCOME_COLORS: Record<StepOutcome, string> = { perfect: "#7be04a", partial: "#ffd400", missed: "#fff3d6" };
 
 export function drawShareCard(run: Run, shape: CardShape): Buffer {
   const svg = shape === "link" ? drawLinkCard(run) : drawStoryCard(run);
-  const image = new Resvg(svg, { font: { fontFiles: [FONT_FILE], loadSystemFonts: false, defaultFontFamily: "Baloo 2" } });
-  return image.render().asPng();
+  return new Resvg(svg).render().asPng();
 }
 
 function drawLinkCard(run: Run): string {
   const { width, height } = LINK_CARD_SIZE;
-  const { background, deep } = GAME_COLORS[run.gameId];
-  const game = GAME_DETAILS[run.gameId];
+  const { background, rays, pop } = GAME_COLORS[run.gameId];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="${width}" height="${height}" fill="${background}"/>
-    ${placeScene(run, 480, 0, 1050, 630)}
-    <path d="M0 0h650l-90 630H0z" fill="${deep}"/>
-    <text x="56" y="104" ${FONT} font-size="50" fill="#ffc21a">${game.name}</text>
-    ${placeFace(run, 56, 136, 190)}
-    <text x="272" y="222" ${FONT} font-size="${fitFontSize(run.player.name, 52, 300)}" fill="#fff">${escapeXml(run.player.name)}</text>
-    <text x="272" y="278" ${FONT} font-size="36" fill="#ffffffb0">scored</text>
-    <text x="50" y="466" ${FONT} font-size="150" fill="#fff">${run.totalPoints}</text>
-    ${placeOutcomes(run, 56, 498, 54)}
-    <g transform="translate(866 500) rotate(-4)"><rect width="300" height="92" rx="24" fill="#ffc21a"/>
-      <text x="150" y="64" text-anchor="middle" ${FONT} font-size="46" fill="#2a1233">${BRAND_NAME}</text></g>
+    ${drawSunburst(860, 330, 1100, 22, rays)}
+    ${drawStarburst(860, 330, 290, 24, pop, 0.88)}${drawStarburst(860, 330, 256, 24, PAINT.yellow, 0.88)}
+    ${placeCutout(PLAYER_LOOKS[run.player.face], 662, 128, 3.3)}
+    ${drawSign(run, 330, 178, 116)}
+    ${drawPainted(String(run.totalPoints), 330, 404, 226, PAINT.yellow, pop)}
+    ${placeOutcomes(run, 330, 474, 62)}
+    ${drawRibbon(run.player.name, 860, 492, 460, 52)}
+    <g transform="rotate(9 1010 158)">${drawPainted(BRAND_NAME_HINDI, 1010, 160, 82, "#fff", PAINT.blue)}</g>
+    ${placeFrame(width, height, 25, 13)}
   </svg>`;
 }
 
 function drawStoryCard(run: Run): string {
   const { width, height } = STORY_CARD_SIZE;
-  const { background, deep } = GAME_COLORS[run.gameId];
-  const game = GAME_DETAILS[run.gameId];
-  const stepsWidth = run.stepScores.length * 112 - 20;
+  const { background, rays, pop } = GAME_COLORS[run.gameId];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-    <rect width="${width}" height="${height}" fill="${deep}"/>
-    ${placeScene(run, 0, 0, 1080, 780)}
-    <path d="M0 700L1080 620v1300H0z" fill="${deep}"/>
-    <circle cx="540" cy="760" r="196" fill="${background}"/>
-    ${placeFace(run, 370, 590, 340)}
-    <text x="540" y="1062" text-anchor="middle" ${FONT} font-size="${fitFontSize(run.player.name, 84, 900)}" fill="#fff">${escapeXml(run.player.name)}</text>
-    <text x="540" y="1340" text-anchor="middle" ${FONT} font-size="290" fill="#ffc21a">${run.totalPoints}</text>
-    ${placeOutcomes(run, (width - stepsWidth) / 2, 1400, 92)}
-    <text x="540" y="1590" text-anchor="middle" ${FONT} font-size="64" fill="#fff">${game.name}</text>
-    <g transform="translate(290 1660) rotate(-3)"><rect width="500" height="140" rx="38" fill="#ffc21a"/>
-      <text x="250" y="98" text-anchor="middle" ${FONT} font-size="76" fill="#2a1233">${BRAND_NAME}</text></g>
+    <rect width="${width}" height="${height}" fill="${background}"/>
+    ${drawSunburst(540, 760, 1500, 26, rays)}
+    ${drawGarland(40, 540, 90, 60, 13, 24)}${drawGarland(540, 1040, 90, 60, 13, 24)}
+    ${drawPainted(BRAND_NAME_HINDI, 540, 348, 210, "#fff", PAINT.blue)}
+    ${drawStarburst(540, 780, 400, 26, pop, 0.88)}${drawStarburst(540, 780, 354, 26, PAINT.yellow, 0.88)}
+    ${placeCutout(PLAYER_LOOKS[run.player.face], 258, 480, 4.7)}
+    ${drawRibbon(run.player.name, 540, 1020, 700, 76)}
+    ${drawPainted(String(run.totalPoints), 540, 1420, 330, PAINT.yellow, pop)}
+    ${placeOutcomes(run, 540, 1494, 96)}
+    ${drawSign(run, 540, 1760, 150)}
+    ${placeFrame(width, height, 15, 27)}
   </svg>`;
 }
 
-const placeScene = (run: Run, x: number, y: number, width: number, height: number) =>
-  `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">${GAME_SCENES[run.gameId]}</svg>`;
-
-function placeFace(run: Run, x: number, y: number, size: number): string {
-  const radius = size / 2;
-  const clipId = `face-${size}`;
-  return `<clipPath id="${clipId}"><circle cx="${x + radius}" cy="${y + radius}" r="${radius}"/></clipPath>
-    <circle cx="${x + radius}" cy="${y + radius}" r="${radius + 9}" fill="#fff"/>
-    <circle cx="${x + radius}" cy="${y + radius}" r="${radius}" fill="#ffe9b8"/>
-    <g clip-path="url(#${clipId})"><svg x="${x}" y="${y}" width="${size}" height="${size * 1.1}" viewBox="0 0 120 132">${drawBust(PLAYER_LOOKS[run.player.face])}</svg></g>`;
+/** Truck lettering: a dark outline with a solid coloured edge falling away below it. */
+function drawPainted(text: string, x: number, y: number, size: number, color: string, edgeColor: string): string {
+  const { path } = outlineText(text, "painted", size);
+  const letters = (drop: number, fill: string, outline: string) =>
+    `<path d="${path}" transform="translate(${x} ${y + drop * size})" fill="${fill}" stroke="${outline}" stroke-width="${size * 0.12}" stroke-linejoin="round" paint-order="stroke"/>`;
+  const edge = [0.12, 0.09, 0.06, 0.03].map((drop) => letters(drop, edgeColor, edgeColor)).join("");
+  return letters(0.16, PAINT.ink, PAINT.ink) + edge + letters(0, color, PAINT.ink);
 }
 
-const placeOutcomes = (run: Run, x: number, y: number, size: number) =>
-  run.stepScores
-    .map(({ outcome }, i) => {
-      const gap = size * 0.217;
-      return `<rect x="${x + i * (size + gap)}" y="${y}" width="${size}" height="${size}" rx="${size / 4}" fill="${OUTCOME_COLORS[outcome]}"/>`;
-    })
+function drawSign(run: Run, x: number, y: number, size: number): string {
+  const { sign } = GAME_DETAILS[run.gameId];
+  return drawPainted(`${sign.hindi} ${sign.english}`, x, y, size, "#fff", GAME_COLORS[run.gameId].pop);
+}
+
+function drawRibbon(name: string, centerX: number, y: number, maxWidth: number, fontSize: number): string {
+  const height = fontSize * 1.6;
+  const notch = height * 0.3;
+  const lettering = outlineText(name, "name", fontSize, maxWidth - notch * 5);
+  const width = lettering.width + notch * 5;
+  return `<g transform="translate(${centerX} ${y})">
+    <path d="M${-width / 2} 0h${width}l${-notch} ${height / 2}l${notch} ${height / 2}h${-width}l${notch} ${-height / 2}z" fill="#fff" stroke="${PAINT.ink}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="${lettering.path}" transform="translate(0 ${height / 2 + fontSize * 0.32})" fill="${PAINT.ink}"/></g>`;
+}
+
+/** The card's sides aren't exact multiples of the pattern, so the frame stretches by about one percent. */
+const placeFrame = (width: number, height: number, columns: number, rows: number) =>
+  `<svg width="${width}" height="${height}" viewBox="0 0 ${columns * FRAME_TILE} ${rows * FRAME_TILE}" preserveAspectRatio="none">${drawFrame(columns, rows)}</svg>`;
+
+function placeOutcomes(run: Run, centerX: number, y: number, size: number): string {
+  const gap = size * 0.22;
+  const left = centerX - (run.stepScores.length * (size + gap) - gap) / 2;
+  return run.stepScores
+    .map(
+      ({ outcome }, i) =>
+        `<rect x="${left + i * (size + gap)}" y="${y}" width="${size}" height="${size}" rx="${size / 4}" fill="${OUTCOME_COLORS[outcome]}" stroke="${PAINT.ink}" stroke-width="${size * 0.08}"/>`,
+    )
     .join("");
-
-/** Card images can't measure text, so long names shrink by an average letter width. */
-function fitFontSize(text: string, largest: number, maxWidth: number): number {
-  const AVERAGE_LETTER_WIDTH = 0.62;
-  return Math.min(largest, maxWidth / (text.length * AVERAGE_LETTER_WIDTH));
 }
+
 
 export const escapeXml = (text: string) =>
   text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
