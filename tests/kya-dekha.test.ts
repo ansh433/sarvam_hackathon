@@ -56,6 +56,11 @@ describe("hearing details in a description", () => {
     expect(said("a blue auto, no, a green auto")).toContain("color:auto:green");
     expect(said("green auto red auto blue auto pink auto")).not.toContain("color:auto:green");
   });
+  it("keeps a position said before its thing apart from the last thing", () => {
+    expect(said("beech mein hara auto, left mein teen kutte, right mein peele chhate")).toEqual(
+      expect.arrayContaining(["position:auto:middle", "position:dog:left", "position:umbrella:right"]),
+    );
+  });
   it("never confuses the Hindi number do with dog", () => {
     expect(said("dog")).toEqual(["thing:dog:seen"]);
   });
