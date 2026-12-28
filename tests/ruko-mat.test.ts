@@ -4,7 +4,8 @@ import { followTalk } from "../src/games/ruko-mat/talk.ts";
 
 const VOICE_DB = -22;
 const ROOM_DB = -65;
-const levels = (...parts: [db: number, seconds: number][]) => parts.flatMap(([db, seconds]) => Array<number>(seconds * 20).fill(db));
+const levels = (...parts: [db: number, seconds: number][]) =>
+  parts.flatMap(([db, seconds]) => Array<number>(seconds * 20).fill(db));
 
 /** Real voices dip between syllables, which is how the room's own noise is found. */
 const talking = (seconds: number, room = ROOM_DB) =>

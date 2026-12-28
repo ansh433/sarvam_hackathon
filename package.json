@@ -7,11 +7,13 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "node scripts/dev.ts",
-    "build": "vite build",
-    "start": "node src/server/main.ts",
+    "dev": "node server.ts",
+    "dev:mock": "node --import ./tests/fake-sarvam.ts server.ts",
+    "build": "next build",
+    "start": "NODE_ENV=production node server.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome check ."
   },
   "dependencies": {
     "@expo-google-fonts/baloo-2": "^0.4.2",
@@ -21,9 +23,9 @@
     "@fontsource/modak": "^6.0.0",
     "@resvg/resvg-js": "^2.6.2",
     "canvas-confetti": "^1.9.4",
-    "express": "^5.3.0",
     "fontkit": "^3.1.1",
     "motion": "^15.0.3",
+    "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -31,16 +33,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/canvas-confetti": "^1.9.0",
-    "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/ws": "^8.18.2",
-    "@vitejs/plugin-react": "^6.4.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

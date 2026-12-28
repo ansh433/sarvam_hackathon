@@ -1,0 +1,107 @@
+{
+  "challengeId": "scam-ya-sach-calls-2",
+  "gameId": "scam-ya-sach",
+  "steps": [
+    {
+      "clip": "/clips/79958d2ed3.mp3",
+      "clipMs": 8664,
+      "language": "hi-IN",
+      "callerName": "Lucky Draw",
+      "callerFace": "meera",
+      "trick": {
+        "startsAtMs": 4384,
+        "endsAtMs": 6544
+      },
+      "trickName": "The UPI PIN trick",
+      "lesson": "A prize that needs your PIN is taking money, not giving it."
+    },
+    {
+      "clip": "/clips/f4ce4ca380.mp3",
+      "clipMs": 10800,
+      "language": "hi-IN",
+      "callerName": "Sharma Clinic",
+      "callerFace": "zoya",
+      "trick": null,
+      "trickName": "This one was real",
+      "lesson": "She gave you a way to say no. Scammers never do."
+    },
+    {
+      "clip": "/clips/0b5c08ab94.mp3",
+      "clipMs": 11736,
+      "language": "hi-IN",
+      "callerName": "Bijli Office",
+      "callerFace": "arjun",
+      "trick": {
+        "startsAtMs": 4696,
+        "endsAtMs": 9016
+      },
+      "trickName": "The OTP trick",
+      "lesson": "New caller, same trick. A code sent to you is for your eyes only."
+    },
+    {
+      "clip": "/clips/0207805374.mp3",
+      "clipMs": 10896,
+      "language": "hi-IN",
+      "callerName": "Customs",
+      "callerFace": "arjun",
+      "trick": {
+        "startsAtMs": 5296,
+        "endsAtMs": 8584
+      },
+      "trickName": "The fear trick",
+      "lesson": "\"Don't tell anyone\" is the sign. Tell someone, right away."
+    },
+    {
+      "clip": "/clips/f6e6de2077.mp3",
+      "clipMs": 8544,
+      "language": "hi-IN",
+      "callerName": "Unknown number",
+      "callerFace": "kabir",
+      "trick": null,
+      "trickName": "This one was real",
+      "lesson": "He asked for nothing: no money, no code, no hurry."
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 8744
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "heard_to_end"
+        },
+        "elapsedMs": 10800
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 9416
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 10384
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 5000
+      }
+    ]
+  ]
+}

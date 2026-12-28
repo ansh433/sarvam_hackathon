@@ -1,0 +1,13 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!challenges", "!public/clips"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "css": { "formatter": { "enabled": false } },
+  "linter": {
+    "rules": {
+      "style": { "noNonNullAssertion": "off", "noDescendingSpecificity": "off" },
+      "suspicious": { "useIterableCallbackReturn": { "level": "error", "options": { "checkForEach": false } } }
+    }
+  }
+}

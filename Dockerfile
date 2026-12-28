@@ -11,4 +11,4 @@ ENV NODE_ENV=production
 COPY --from=build /app .
 USER node
 EXPOSE 3000
-CMD ["node", "src/server/main.ts"]
+CMD ["node", "server.ts"]

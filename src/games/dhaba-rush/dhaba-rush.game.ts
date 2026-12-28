@@ -2,12 +2,12 @@ import { z } from "zod";
 import type { Game, StepOutcome, StepScore, TimedMove } from "../game.ts";
 import { LANGUAGE_CODES } from "../languages.ts";
 import {
-  FOOD_IDS,
-  MAX_OF_ONE_FOOD,
   type DhabaAnswer,
   type DhabaMove,
   type DhabaOrder,
   type DhabaOrderView,
+  FOOD_IDS,
+  MAX_OF_ONE_FOOD,
 } from "./dhaba-rush.types.ts";
 
 const ORDER_LIMIT_MS = 20_000;

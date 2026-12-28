@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { Bust } from "../../design/Drawing.tsx";
+import { effects } from "../../design/sound.ts";
+import { TrafficLight } from "../../design/TrafficLight.tsx";
 import type { MatchView, RivalKind, SeatView } from "../../protocol/messages.ts";
-import { Bust } from "../parts/Drawing.tsx";
-import { TrafficLight } from "../parts/TrafficLight.tsx";
 import { getServerNowMs } from "../server-clock.ts";
-import { effects } from "../sound.ts";
 
 const COUNT_FROM = 3;
 const TICK_CHECK_MS = 50;

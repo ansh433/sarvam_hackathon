@@ -1,18 +1,18 @@
 import { motion } from "motion/react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
-import { drawLotus, drawPeacock, drawStarburst, drawSunburst, PAINT } from "../../art/ornament.ts";
-import { GAME_SCENES } from "../../art/scenes.ts";
-import { AUTO_ART, NIMBU_MIRCHI_ART, STREET_ART } from "../../art/street.ts";
 import { BRAND_NAME, BRAND_NAME_HINDI } from "../../brand.ts";
-import { GAME_DETAILS } from "../../games/game-details.ts";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { drawLotus, drawPeacock, drawStarburst, drawSunburst, PAINT } from "../../design/art/ornament.ts";
+import { GAME_SCENES } from "../../design/art/scenes.ts";
+import { AUTO_ART, NIMBU_MIRCHI_ART, STREET_ART } from "../../design/art/street.ts";
+import { Button } from "../../design/Button.tsx";
+import { Avatar, Bust, Drawing, Scene } from "../../design/Drawing.tsx";
+import { HornButton } from "../../design/HornButton.tsx";
+import { Signboard } from "../../design/Signboard.tsx";
+import { effects } from "../../design/sound.ts";
 import { GAME_IDS, type GameId } from "../../games/game.ts";
-import type { PublicPlayer } from "../../protocol/messages.ts";
+import { GAME_DETAILS } from "../../games/game-details.ts";
 import { PLAYER_FACES } from "../../protocol/faces.ts";
-import { Button } from "../parts/Button.tsx";
-import { HornButton } from "../parts/HornButton.tsx";
-import { Avatar, Bust, Drawing, Scene } from "../parts/Drawing.tsx";
-import { Signboard } from "../parts/Signboard.tsx";
-import { effects } from "../sound.ts";
+import type { PublicPlayer } from "../../protocol/messages.ts";
 
 type HomeScreenProps = {
   player: PublicPlayer | null;
@@ -66,7 +66,11 @@ export function HomeScreen({ player, onChooseGame, onOpenRankings, onOpenProfile
         </motion.div>
 
         <div className="hero-birds">
-          <motion.div initial={{ x: -140 }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 130, damping: 14, delay: 0.3 }}>
+          <motion.div
+            initial={{ x: -140 }}
+            animate={{ x: 0 }}
+            transition={{ type: "spring", stiffness: 130, damping: 14, delay: 0.3 }}
+          >
             <Drawing viewBox="0 0 170 152" art={PEACOCK_ART} />
           </motion.div>
           <Drawing className="hero-lotus" viewBox="0 0 120 80" art={LOTUS_ART} />
@@ -84,7 +88,7 @@ export function HomeScreen({ player, onChooseGame, onOpenRankings, onOpenProfile
 
       <div className="matchboxes">
         {GAME_IDS.map((gameId, i) => {
-          const { tagline } = GAME_DETAILS[gameId];
+          const { tagline, trains } = GAME_DETAILS[gameId];
           return (
             <motion.section
               key={gameId}
@@ -99,6 +103,7 @@ export function HomeScreen({ player, onChooseGame, onOpenRankings, onOpenProfile
               </div>
               <Signboard gameId={gameId} />
               <p>{tagline}</p>
+              <p className="trains">{trains}</p>
               <div className="matchbox-actions">
                 <HornButton hint="Tap to play" onClick={() => onChooseGame(gameId)} />
                 <Button look="white" onClick={() => onOpenRankings(gameId)}>

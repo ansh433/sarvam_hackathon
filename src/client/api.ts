@@ -1,7 +1,7 @@
 import type { GameId } from "../games/game.ts";
 import type { PlayerFace } from "../protocol/faces.ts";
-import { loadToken } from "./player-storage.ts";
 import type { PlayerProfile, PublicPlayer, RankingRow, SharedRun } from "../protocol/messages.ts";
+import { loadToken } from "./player-storage.ts";
 
 export async function createPlayer(name: string, face: PlayerFace): Promise<{ player: PublicPlayer; token: string }> {
   return fetchJson("/api/players", {
@@ -43,6 +43,8 @@ export async function sendSpeech(matchId: string, stepIndex: number, samples: In
   }
 }
 
+export const getShareCardUrl = (runId: string, shape: "link" | "story") => `/r/${runId}/card.png?shape=${shape}`;
+
 export const getRecordingUrl = (runId: string) => `/api/runs/${runId}/recording`;
 
 export async function uploadRecording(runId: string, recording: Blob): Promise<void> {
@@ -53,8 +55,14 @@ export async function deleteRecording(runId: string): Promise<void> {
   await changeRecording(runId, { method: "DELETE" });
 }
 
-async function changeRecording(runId: string, init: { method: string; body?: Blob; headers?: Record<string, string> }): Promise<void> {
-  const response = await fetch(getRecordingUrl(runId), { ...init, headers: { ...init.headers, ...authorize(loadToken() ?? "") } });
+async function changeRecording(
+  runId: string,
+  init: { method: string; body?: Blob; headers?: Record<string, string> },
+): Promise<void> {
+  const response = await fetch(getRecordingUrl(runId), {
+    ...init,
+    headers: { ...init.headers, ...authorize(loadToken() ?? "") },
+  });
   if (!response.ok) throw new Error(`Changing a recording answered ${response.status}`);
 }
 

@@ -1,0 +1,178 @@
+{
+  "challengeId": "mele-mein-fair-4",
+  "gameId": "mele-mein",
+  "steps": [
+    {
+      "lostClip": "/clips/2ba5d1749d.mp3",
+      "lostPersonIndex": 1,
+      "crowd": [
+        {
+          "clip": "/clips/4199f66501.mp3",
+          "language": "mr-IN",
+          "spot": {
+            "x": 24,
+            "y": 40
+          }
+        },
+        {
+          "clip": "/clips/6359ad54ff.mp3",
+          "language": "pa-IN",
+          "spot": {
+            "x": 76,
+            "y": 36
+          }
+        },
+        {
+          "clip": "/clips/4de789bd5e.mp3",
+          "language": "gu-IN",
+          "spot": {
+            "x": 22,
+            "y": 80
+          }
+        },
+        {
+          "clip": "/clips/9bf8f52e25.mp3",
+          "language": "te-IN",
+          "spot": {
+            "x": 78,
+            "y": 78
+          }
+        }
+      ]
+    },
+    {
+      "lostClip": "/clips/25d2da0a45.mp3",
+      "lostPersonIndex": 0,
+      "crowd": [
+        {
+          "clip": "/clips/ef008d6f8a.mp3",
+          "language": "bn-IN",
+          "spot": {
+            "x": 50,
+            "y": 28
+          }
+        },
+        {
+          "clip": "/clips/4199f66501.mp3",
+          "language": "mr-IN",
+          "spot": {
+            "x": 20,
+            "y": 48
+          }
+        },
+        {
+          "clip": "/clips/56b2ec8bb3.mp3",
+          "language": "ta-IN",
+          "spot": {
+            "x": 80,
+            "y": 50
+          }
+        },
+        {
+          "clip": "/clips/4de789bd5e.mp3",
+          "language": "gu-IN",
+          "spot": {
+            "x": 28,
+            "y": 84
+          }
+        },
+        {
+          "clip": "/clips/d4069ae2c2.mp3",
+          "language": "ml-IN",
+          "spot": {
+            "x": 74,
+            "y": 86
+          }
+        }
+      ]
+    },
+    {
+      "lostClip": "/clips/36a2bfae29.mp3",
+      "lostPersonIndex": 6,
+      "crowd": [
+        {
+          "clip": "/clips/ef008d6f8a.mp3",
+          "language": "bn-IN",
+          "spot": {
+            "x": 22,
+            "y": 30
+          }
+        },
+        {
+          "clip": "/clips/d4069ae2c2.mp3",
+          "language": "ml-IN",
+          "spot": {
+            "x": 52,
+            "y": 26
+          }
+        },
+        {
+          "clip": "/clips/4de789bd5e.mp3",
+          "language": "gu-IN",
+          "spot": {
+            "x": 82,
+            "y": 32
+          }
+        },
+        {
+          "clip": "/clips/9bf8f52e25.mp3",
+          "language": "te-IN",
+          "spot": {
+            "x": 18,
+            "y": 60
+          }
+        },
+        {
+          "clip": "/clips/6359ad54ff.mp3",
+          "language": "pa-IN",
+          "spot": {
+            "x": 54,
+            "y": 58
+          }
+        },
+        {
+          "clip": "/clips/4199f66501.mp3",
+          "language": "mr-IN",
+          "spot": {
+            "x": 84,
+            "y": 66
+          }
+        },
+        {
+          "clip": "/clips/56b2ec8bb3.mp3",
+          "language": "ta-IN",
+          "spot": {
+            "x": 36,
+            "y": 88
+          }
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "personIndex": 1
+        },
+        "elapsedMs": 16000
+      }
+    ],
+    [
+      {
+        "move": {
+          "personIndex": 0
+        },
+        "elapsedMs": 20000
+      }
+    ],
+    [
+      {
+        "move": {
+          "personIndex": 6
+        },
+        "elapsedMs": 27000
+      }
+    ]
+  ]
+}

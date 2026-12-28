@@ -36,7 +36,13 @@ export type PlayingStep = {
   endsAtMs: number;
 };
 
-export type SeatStepResult = { playerId: string; score: StepScore; totalPoints: number; lastMove: unknown };
+export type SeatStepResult = {
+  playerId: string;
+  score: StepScore;
+  totalPoints: number;
+  lastMove: unknown;
+  lastMoveAtMs: number | null;
+};
 
 export type FinishedStep = {
   stepIndex: number;

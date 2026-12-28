@@ -1,8 +1,12 @@
+"use client";
+
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { effects, unlockSound } from "../design/sound.ts";
+import type { GameId } from "../games/game.ts";
 import { GAME_DETAILS } from "../games/game-details.ts";
-import { GAME_IDS, type GameId } from "../games/game.ts";
 import { askForMicrophone, closeMicrophone } from "./microphone.ts";
+import { openPage, takeRoomLink, useOpenPage } from "./page-address.ts";
 import { loadToken, saveToken } from "./player-storage.ts";
 import { DareScreen } from "./screens/DareScreen.tsx";
 import { GameSheet, type WayToPlay } from "./screens/GameSheet.tsx";
@@ -14,15 +18,7 @@ import { RankingsScreen } from "./screens/RankingsScreen.tsx";
 import { ResultScreen } from "./screens/ResultScreen.tsx";
 import { WaitingScreen } from "./screens/WaitingScreen.tsx";
 import type { Notice } from "./server-state.ts";
-import { effects, unlockSound } from "./sound.ts";
 import { useGameServer } from "./use-game-server.ts";
-
-type Page =
-  | { name: "home" }
-  | { name: "game"; gameId: GameId }
-  | { name: "dare"; runId: string }
-  | { name: "rankings"; gameId: GameId }
-  | { name: "profile" };
 
 /** What the player asked for. Remembered while someone new picks a name. */
 type PlayRequest =
@@ -38,30 +34,21 @@ const NOTICE_TEXT: Record<Notice, string> = {
   match_not_saved: "Something broke on our side and that match wasn't saved. Sorry!",
 };
 
-/** Shared links open here: /r/<run> is a dare, /room/<code> is a live duel. */
-function readOpenedLink(): { page: Page; request: PlayRequest | null } {
-  const [, kind, id] = location.pathname.split("/");
-  if (kind === "r" && id) return { page: { name: "dare", runId: id }, request: null };
-  const linkedGame = new URLSearchParams(location.search).get("game");
-  const gameId = GAME_IDS.find((candidate) => candidate === linkedGame) ?? null;
-  if (kind === "room" && id) return { page: { name: "home" }, request: { kind: "room", roomCode: id, gameId } };
-  return { page: { name: "home" }, request: null };
-}
-
 export function App() {
-  const [openedLink] = useState(readOpenedLink);
-  const [token, setToken] = useState(loadToken);
-  const [page, setPage] = useState<Page>(openedLink.page);
-  const [requestBeforeJoining, setRequestBeforeJoining] = useState<PlayRequest | null>(openedLink.request);
+  const page = useOpenPage();
+  const [token, setToken] = useState<string | null>(null);
+  const [requestBeforeJoining, setRequestBeforeJoining] = useState<PlayRequest | null>(null);
   const { state, dispatch, send } = useGameServer(token);
   const { player, lobby, matchState, notice } = state;
 
+  // Only the browser knows who is playing and which room link was opened, so both wait until the page is up.
   useEffect(() => {
+    setToken(loadToken());
+    const roomLink = takeRoomLink();
+    if (roomLink) setRequestBeforeJoining({ kind: "room", ...roomLink });
     addEventListener("pointerdown", unlockSound);
-    // Once read, the link is dropped so a refresh doesn't start the same duel again.
-    if (openedLink.request) history.replaceState(null, "", "/");
     return () => removeEventListener("pointerdown", unlockSound);
-  }, [openedLink]);
+  }, []);
 
   const sendPlayRequest = useCallback(
     (request: PlayRequest) => {
@@ -108,12 +95,6 @@ export function App() {
     effects.tap();
     if (token) void startRequest(request);
     else setRequestBeforeJoining(request);
-  }
-
-  function openPage(next: Page) {
-    if (location.pathname !== "/") history.replaceState(null, "", "/");
-    scrollTo(0, 0);
-    setPage(next);
   }
 
   function leaveMatch() {
@@ -220,6 +201,7 @@ export function App() {
     }
 
     switch (page.name) {
+      case "room":
       case "home":
         return {
           key: "home",
@@ -281,7 +263,7 @@ export function App() {
 
 /** Each new screen opens as a growing circle from where the player last tapped. */
 function ScreenWipe({ children }: { children: ReactNode }) {
-  const [origin] = useState(() => `${lastTap.x}px ${lastTap.y}px`);
+  const [origin] = useState(() => (lastTap ? `${lastTap.x}px ${lastTap.y}px` : "50% 50%"));
   return (
     <motion.div
       className="wipe"
@@ -295,7 +277,7 @@ function ScreenWipe({ children }: { children: ReactNode }) {
   );
 }
 
-const lastTap = { x: innerWidth / 2, y: innerHeight / 2 };
-addEventListener("pointerdown", ({ clientX, clientY }) => Object.assign(lastTap, { x: clientX, y: clientY }), {
-  capture: true,
-});
+let lastTap: { x: number; y: number } | null = null;
+if (typeof window !== "undefined") {
+  addEventListener("pointerdown", ({ clientX, clientY }) => (lastTap = { x: clientX, y: clientY }), { capture: true });
+}

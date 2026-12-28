@@ -2,7 +2,7 @@ import type { ZodType } from "zod";
 import type { LanguageCode } from "./languages.ts";
 import type { Speech } from "./speech.ts";
 
-export const GAME_IDS = ["dhaba-rush", "ghar-kahan", "ruko-mat"] as const;
+export const GAME_IDS = ["dhaba-rush", "ghar-kahan", "ruko-mat", "scam-ya-sach", "mele-mein"] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 /** A move and when it was made, on the server's clock, counted from the start of the step. */

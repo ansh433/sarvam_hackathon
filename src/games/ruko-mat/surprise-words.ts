@@ -5,7 +5,11 @@ export function areWordsChecked(moves: (RukoMove | null)[]): boolean {
   return moves.every((move) => move === null || move.wordsUsed !== null);
 }
 
-export const splitWords = (text: string): string[] => text.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+export const splitWords = (text: string): string[] =>
+  text
+    .normalize("NFC")
+    .toLowerCase()
+    .match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 
 /** Endings are allowed, so "cookers" counts for "cooker". */
 export function wasSaid({ word, alsoWritten }: SurpriseWord, spokenWords: string[]): boolean {

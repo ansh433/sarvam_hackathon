@@ -39,10 +39,12 @@ export async function askForMicrophone(): Promise<boolean> {
 export function closeMicrophone(): void {
   const closing = opening;
   opening = null;
-  void closing?.then(({ stream, context }) => {
-    stream.getTracks().forEach((track) => track.stop());
-    return context.close();
-  }).catch(() => undefined); // It never opened.
+  void closing
+    ?.then(({ stream, context }) => {
+      stream.getTracks().forEach((track) => track.stop());
+      return context.close();
+    })
+    .catch(() => undefined); // It never opened.
 }
 
 export type SpokenRun = { samples: Int16Array<ArrayBuffer>; recording: Blob | null };
@@ -54,7 +56,9 @@ export async function startListening(onFrame: (frame: Int16Array) => void): Prom
   await context.resume();
 
   const frames: Int16Array[] = [];
-  const worklet = new AudioWorkletNode(context, "mic-worklet", { processorOptions: { samplesPerFrame: SAMPLES_PER_FRAME } });
+  const worklet = new AudioWorkletNode(context, "mic-worklet", {
+    processorOptions: { samplesPerFrame: SAMPLES_PER_FRAME },
+  });
   worklet.port.onmessage = ({ data }: MessageEvent<Int16Array>) => {
     frames.push(data);
     onFrame(data);

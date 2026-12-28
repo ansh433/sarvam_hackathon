@@ -1,20 +1,29 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
-import { GAME_DETAILS } from "../../games/game-details.ts";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { Button, CloseButton } from "../../design/Button.tsx";
+import { CountUp } from "../../design/CountUp.tsx";
+import { Bust } from "../../design/Drawing.tsx";
+import { HornButton } from "../../design/HornButton.tsx";
+import { OutcomeTiles } from "../../design/OutcomeTiles.tsx";
 import type { GameId } from "../../games/game.ts";
+import { GAME_DETAILS } from "../../games/game-details.ts";
 import type { SharedRun } from "../../protocol/messages.ts";
 import { fetchSharedRun } from "../api.ts";
-import { Button, CloseButton } from "../parts/Button.tsx";
-import { CountUp } from "../parts/CountUp.tsx";
-import { Bust } from "../parts/Drawing.tsx";
-import { HornButton } from "../parts/HornButton.tsx";
-import { OutcomeTiles } from "../parts/OutcomeTiles.tsx";
 
-type LoadedRun = { status: "loading" } | { status: "ready"; run: SharedRun } | { status: "missing" } | { status: "failed" };
+type LoadedRun =
+  { status: "loading" } | { status: "ready"; run: SharedRun } | { status: "missing" } | { status: "failed" };
 
 /** The first thing a new person ever sees: a friend's face, their score, and one button. */
-export function DareScreen({ runId, onAccept, onClose }: { runId: string; onAccept: (gameId: GameId) => void; onClose: () => void }) {
+export function DareScreen({
+  runId,
+  onAccept,
+  onClose,
+}: {
+  runId: string;
+  onAccept: (gameId: GameId) => void;
+  onClose: () => void;
+}) {
   const [loaded, setLoaded] = useState<LoadedRun>({ status: "loading" });
 
   useEffect(() => {

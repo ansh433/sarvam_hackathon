@@ -1,5 +1,5 @@
-import { GAME_DETAILS } from "../games/game-details.ts";
 import type { GameId, StepOutcome, StepScore } from "../games/game.ts";
+import { GAME_DETAILS } from "../games/game-details.ts";
 
 export type ShareOutcome = "shared" | "copied" | "cancelled" | "failed";
 

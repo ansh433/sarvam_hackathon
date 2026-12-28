@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
-import { useState, type FormEvent } from "react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
+import { type FormEvent, useState } from "react";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { Button, CloseButton } from "../../design/Button.tsx";
+import { Bust } from "../../design/Drawing.tsx";
+import { effects } from "../../design/sound.ts";
 import { PLAYER_FACES, type PlayerFace } from "../../protocol/faces.ts";
 import { createPlayer } from "../api.ts";
-import { Button, CloseButton } from "../parts/Button.tsx";
-import { Bust } from "../parts/Drawing.tsx";
-import { effects } from "../sound.ts";
 
 const MAX_NAME_LENGTH = 16;
 
@@ -13,9 +13,7 @@ type JoinScreenProps = { onJoined: (token: string) => void; onClose: () => void 
 
 export function JoinScreen({ onJoined, onClose }: JoinScreenProps) {
   const [name, setName] = useState("");
-  const [face, setFace] = useState<PlayerFace>(
-    () => PLAYER_FACES[Math.floor(Math.random() * PLAYER_FACES.length)]!,
-  );
+  const [face, setFace] = useState<PlayerFace>(() => PLAYER_FACES[Math.floor(Math.random() * PLAYER_FACES.length)]!);
   const [status, setStatus] = useState<"editing" | "saving" | "failed">("editing");
 
   async function join(event: FormEvent) {

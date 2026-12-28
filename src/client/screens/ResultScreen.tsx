@@ -1,19 +1,20 @@
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useEffect, useState, type PointerEvent } from "react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
-import { GAME_DETAILS } from "../../games/game-details.ts";
+import { type PointerEvent, useEffect, useState } from "react";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { Button, CloseButton } from "../../design/Button.tsx";
+import { CountUp } from "../../design/CountUp.tsx";
+import { throwPetals } from "../../design/celebrate.ts";
+import { Bust } from "../../design/Drawing.tsx";
+import { OutcomeTiles } from "../../design/OutcomeTiles.tsx";
+import { RivalRecording, ShareMyRecording } from "../../design/Recordings.tsx";
+import { effects } from "../../design/sound.ts";
 import type { StepScore } from "../../games/game.ts";
+import { GAME_DETAILS } from "../../games/game-details.ts";
 import { LANGUAGE_NAMES } from "../../games/languages.ts";
 import type { DailyPlace, FinishedMatch, MatchView } from "../../protocol/messages.ts";
+import { getShareCardUrl } from "../api.ts";
 import { findMyRecording } from "../my-recordings.ts";
-import { Button, CloseButton } from "../parts/Button.tsx";
-import { throwPetals } from "../parts/celebrate.ts";
-import { CountUp } from "../parts/CountUp.tsx";
-import { Bust } from "../parts/Drawing.tsx";
-import { RivalRecording, ShareMyRecording } from "../parts/Recordings.tsx";
-import { OutcomeTiles } from "../parts/OutcomeTiles.tsx";
-import { canShareImages, getDareUrl, shareImage, shareLink, writeDareText, type ShareOutcome } from "../share.ts";
-import { effects } from "../sound.ts";
+import { canShareImages, getDareUrl, type ShareOutcome, shareImage, shareLink, writeDareText } from "../share.ts";
 
 type ResultScreenProps = {
   match: MatchView;
@@ -52,7 +53,9 @@ export function ResultScreen({ match, result, myPlayerId, onPlayAgain, onOpenRan
           transition={{ type: "spring", stiffness: 280, damping: 12 }}
         >
           <span className="painted">{{ won: "जीत!", lost: "उफ़!", tie: "बराबर!" }[outcome]}</span>
-          <small className="ribbon">{{ won: "You won", lost: `${rival.name} got you`, tie: "Dead heat" }[outcome]}</small>
+          <small className="ribbon">
+            {{ won: "You won", lost: `${rival.name} got you`, tie: "Dead heat" }[outcome]}
+          </small>
         </motion.h1>
         <div className="finalists">
           {[mine, theirs].map((standing, i) => {
@@ -175,7 +178,12 @@ function DareCard({ match, runId, totalPoints, stepScores }: DareCardProps) {
         viewport={{ once: true }}
         transition={{ type: "spring", stiffness: 150, damping: 15 }}
       >
-        <img src={`/r/${runId}/card.png`} width="1200" height="630" alt={`Your card: ${totalPoints} in ${GAME_DETAILS[gameId].name}`} />
+        <img
+          src={getShareCardUrl(runId, "link")}
+          width="1200"
+          height="630"
+          alt={`Your card: ${totalPoints} in ${GAME_DETAILS[gameId].name}`}
+        />
       </motion.div>
       <Button
         onClick={async () => {
@@ -193,7 +201,7 @@ function DareCard({ match, runId, totalPoints, stepScores }: DareCardProps) {
             Post it as a story
           </Button>
         ) : (
-          <a className="button white" href={`/r/${runId}/card.png?shape=story`} download="ho-jaye.png">
+          <a className="button white" href={getShareCardUrl(runId, "story")} download="ho-jaye.png">
             Save the story image
           </a>
         ))}
@@ -206,7 +214,7 @@ function useStoryImage(runId: string): Blob | null {
   const [image, setImage] = useState<Blob | null>(null);
   useEffect(() => {
     let isCurrent = true;
-    fetch(`/r/${runId}/card.png?shape=story`)
+    fetch(getShareCardUrl(runId, "story"))
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => isCurrent && setImage(blob))
       .catch(() => undefined); // The button just doesn't appear. The link still works.

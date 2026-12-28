@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Game, StepScore, TimedMove } from "../game.ts";
 import { LANGUAGE_CODES } from "../languages.ts";
 import type { GharAnswer, GharCall, GharCallView, GharMove } from "./ghar-kahan.types.ts";
-import { STATE_CODES, findNearestState, tilesBetween } from "./state-map.ts";
+import { findNearestState, STATE_CODES, tilesBetween } from "./state-map.ts";
 
 const CALL_LIMIT_MS = 15_000;
 const POINTS_FOR_HOME = 1000;

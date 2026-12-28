@@ -1,42 +1,40 @@
+import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import WebSocket from "ws";
+import type { PhoneMessage } from "../src/modules/matches/matches.schemas.ts";
 import type { ServerMessage } from "../src/protocol/messages.ts";
-import type { PhoneMessage } from "../src/server/modules/matches/matches.schemas.ts";
 
+const PORT = 3999;
+const origin = `http://localhost:${PORT}`;
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/hojaye_test";
-// Stands in for Saaras: it always hears the same sentence.
-const HEARD = "my mango met a pressure cooker at the cricket";
-const sarvam = createServer((_req, res) => {
-  res.setHeader("content-type", "application/json");
-  res.end(JSON.stringify({ transcript: HEARD, language_code: "en-IN" }));
-});
-await new Promise<void>((done) => sarvam.listen(0, done));
-process.env.SARVAM_URL = `http://localhost:${(sarvam.address() as AddressInfo).port}`;
-const { app } = await import("../src/server/app.ts");
-const { acceptPhoneConnections } = await import("../src/server/modules/matches/matches.socket.ts");
-const { findChallenge } = await import("../src/server/modules/challenges/challenges.library.ts");
-const { createTablesIfMissing, db } = await import("../src/server/shared/db.ts");
+const { findChallenge } = await import("../src/modules/challenges/challenges.library.ts");
+const { createTablesIfMissing, db } = await import("../src/shared/db.ts");
 
-let server: Server;
-let origin: string;
+let server: ChildProcess;
 
+/** Runs the real server, with the stand-in for Sarvam so that no test ever spends credits. */
 beforeAll(async () => {
   await createTablesIfMissing();
   await db.query("truncate players, matches, runs, daily_entries, ratings, language_tallies, recordings cascade");
-  server = createServer(app);
-  acceptPhoneConnections(server);
-  await new Promise<void>((done) => server.listen(0, done));
-  origin = `http://localhost:${(server.address() as AddressInfo).port}`;
-});
+  server = spawn("node", ["--import", "./tests/fake-sarvam.ts", "server.ts"], {
+    env: { ...process.env, NODE_ENV: "development", PORT: String(PORT) },
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  await waitForServer();
+}, 60_000);
 afterAll(async () => {
-  server.closeAllConnections();
-  server.close();
-  sarvam.close();
+  server.kill();
   await db.end();
 });
+
+async function waitForServer() {
+  for (;;) {
+    const response = await fetch(`${origin}/healthz`).catch(() => null);
+    if (response?.ok) return;
+    await new Promise((done) => setTimeout(done, 200));
+  }
+}
 
 type MessageOf<T extends ServerMessage["type"]> = Extract<ServerMessage, { type: T }>;
 
@@ -112,7 +110,10 @@ describe("a live duel through a friend's link", { timeout: 40_000 }, () => {
       for (const phone of [host, friend]) phone.send({ type: "ready_for_next", matchId: match.matchId, stepIndex });
     }
 
-    const [{ finished: mine }, { finished: theirs }] = await Promise.all([host.next("match_finished"), friend.next("match_finished")]);
+    const [{ finished: mine }, { finished: theirs }] = await Promise.all([
+      host.next("match_finished"),
+      friend.next("match_finished"),
+    ]);
     expect(mine.standings[0]!.playerId).toBe(host.player.playerId);
     expect(mine.ratingChange).toBe(16);
     expect(theirs.ratingChange).toBe(-16);
@@ -205,7 +206,9 @@ describe("today's round", { timeout: 60_000 }, () => {
     expect(placings).toEqual([{ status: "ranked", place: 1, playerCount: 1 }, { status: "already_played_today" }]);
     const rankings = await (await fetch(`${origin}/api/games/ghar-kahan/rankings`)).json();
     expect(rankings.today).toHaveLength(1);
-    const profile = await (await fetch(`${origin}/api/players/me`, { headers: { authorization: `Bearer ${phone.token}` } })).json();
+    const profile = await (
+      await fetch(`${origin}/api/players/me`, { headers: { authorization: `Bearer ${phone.token}` } })
+    ).json();
     expect(profile).toMatchObject({ runCount: 2, dayStreak: 1 });
     expect(findChallenge("ghar-kahan", "nope")).toBeNull();
   });
@@ -235,8 +238,16 @@ describe("a game played by talking", { timeout: 30_000 }, () => {
     for (let stepIndex = 0; stepIndex < match.stepCount; stepIndex++) {
       const { step } = await phone.next("step_started");
       await waitUntil(step.startsAtMs + 4_100);
-      submit(phone, match.matchId, stepIndex, { spokeMs: 60_000, longestPauseMs: 0, didFinish: true, wordsUsed: [], wordsPerMinute: 1 });
-      const statuses = await Promise.all([0, 1].map(async () => (await upload(phone, match.matchId, stepIndex, recordTalk(2))).status));
+      submit(phone, match.matchId, stepIndex, {
+        spokeMs: 60_000,
+        longestPauseMs: 0,
+        didFinish: true,
+        wordsUsed: [],
+        wordsPerMinute: 1,
+      });
+      const statuses = await Promise.all(
+        [0, 1].map(async () => (await upload(phone, match.matchId, stepIndex, recordTalk(2))).status),
+      );
       expect(statuses).toEqual([204, 204]);
       const { finished } = await phone.next("step_finished");
       const mine = finished.results.find((result) => result.playerId === phone.player.playerId)!;

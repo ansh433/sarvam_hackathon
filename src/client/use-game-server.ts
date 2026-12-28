@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import { preloadClips } from "../design/sound.ts";
+import type { PhoneMessage } from "../modules/matches/matches.schemas.ts";
 import type { ServerMessage } from "../protocol/messages.ts";
-import type { PhoneMessage } from "../server/modules/matches/matches.schemas.ts";
 import { clearToken } from "./player-storage.ts";
 import { forgetClockReplies, noteClockReply } from "./server-clock.ts";
 import { INITIAL_SERVER_STATE, reduceServerState, type ServerState, type ServerStateEvent } from "./server-state.ts";
-import { preloadClips } from "./sound.ts";
 
 const FIRST_RETRY_MS = 500;
 const LONGEST_RETRY_MS = 8_000;

@@ -1,19 +1,19 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, CloseButton } from "../../design/Button.tsx";
+import { CountUp } from "../../design/CountUp.tsx";
+import { popPetalsAt } from "../../design/celebrate.ts";
+import { Avatar } from "../../design/Drawing.tsx";
+import { effects, playClipAt, stopClip } from "../../design/sound.ts";
+import { TrafficLight } from "../../design/TrafficLight.tsx";
+import { BOARDS } from "../../games/boards.ts";
+import type { PhoneMessage } from "../../modules/matches/matches.schemas.ts";
 import type { PlayingStep, SeatView } from "../../protocol/messages.ts";
-import type { PhoneMessage } from "../../server/modules/matches/matches.schemas.ts";
-import { BOARDS } from "../boards/board.ts";
 import { sendSpeech } from "../api.ts";
 import { closeMicrophone, type SpokenRun } from "../microphone.ts";
 import { keepIfLongest } from "../my-recordings.ts";
-import { Button, CloseButton } from "../parts/Button.tsx";
-import { popPetalsAt } from "../parts/celebrate.ts";
-import { CountUp } from "../parts/CountUp.tsx";
-import { Avatar } from "../parts/Drawing.tsx";
-import { TrafficLight } from "../parts/TrafficLight.tsx";
 import { getServerNowMs } from "../server-clock.ts";
 import type { MatchState } from "../server-state.ts";
-import { effects, playClipAt, stopClip } from "../sound.ts";
 import { VersusScreen } from "./VersusScreen.tsx";
 
 type MatchScreenProps = {
@@ -35,7 +35,12 @@ export function MatchScreen({ matchState, myPlayerId, isConnected, send, onLeave
   if (!step || (step.stepIndex === 0 && !hasStarted)) {
     const NOT_KNOWN_YET_MS = 4_000;
     return (
-      <VersusScreen match={match} me={me} rival={rival} startsAtMs={step?.startsAtMs ?? getServerNowMs() + NOT_KNOWN_YET_MS} />
+      <VersusScreen
+        match={match}
+        me={me}
+        rival={rival}
+        startsAtMs={step?.startsAtMs ?? getServerNowMs() + NOT_KNOWN_YET_MS}
+      />
     );
   }
 
@@ -46,7 +51,11 @@ export function MatchScreen({ matchState, myPlayerId, isConnected, send, onLeave
         <SeatScore matchState={matchState} seat={me} />
         <div className="step-dots" role="img" aria-label={`${step.stepIndex + 1} of ${match.stepCount}`}>
           {Array.from({ length: match.stepCount }, (_, i) => (
-            <motion.i key={i} className={i <= step.stepIndex ? "on" : ""} animate={{ scale: i === step.stepIndex ? 1.45 : 1 }} />
+            <motion.i
+              key={i}
+              className={i <= step.stepIndex ? "on" : ""}
+              animate={{ scale: i === step.stepIndex ? 1.45 : 1 }}
+            />
           ))}
         </div>
         <SeatScore matchState={matchState} seat={rival} isRival />
@@ -217,7 +226,15 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
   );
 }
 
-function SeatScore({ matchState, seat, isRival = false }: { matchState: MatchState; seat: SeatView; isRival?: boolean }) {
+function SeatScore({
+  matchState,
+  seat,
+  isRival = false,
+}: {
+  matchState: MatchState;
+  seat: SeatView;
+  isRival?: boolean;
+}) {
   const { totalsByPlayer, movedPlayerIds, leftPlayerIds, finishedStep } = matchState;
   const isDone = movedPlayerIds.includes(seat.playerId) && !finishedStep;
   const hasLeft = leftPlayerIds.includes(seat.playerId);

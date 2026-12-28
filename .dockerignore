@@ -1,4 +1,8 @@
 node_modules
-dist
+.next
 .git
+.github
 .env
+tests
+*.log
+*.tsbuildinfo

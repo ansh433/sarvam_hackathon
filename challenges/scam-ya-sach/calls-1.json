@@ -1,0 +1,107 @@
+{
+  "challengeId": "scam-ya-sach-calls-1",
+  "gameId": "scam-ya-sach",
+  "steps": [
+    {
+      "clip": "/clips/aa851d097a.mp3",
+      "clipMs": 13248,
+      "language": "hi-IN",
+      "callerName": "Suraj Bank",
+      "callerFace": "zoya",
+      "trick": {
+        "startsAtMs": 6016,
+        "endsAtMs": 10192
+      },
+      "trickName": "The OTP trick",
+      "lesson": "An OTP is your signature. No bank ever asks you to read it out."
+    },
+    {
+      "clip": "/clips/f6e6de2077.mp3",
+      "clipMs": 8544,
+      "language": "hi-IN",
+      "callerName": "Unknown number",
+      "callerFace": "kabir",
+      "trick": null,
+      "trickName": "This one was real",
+      "lesson": "He asked for nothing: no money, no code, no hurry."
+    },
+    {
+      "clip": "/clips/5ee3573484.mp3",
+      "clipMs": 13008,
+      "language": "hi-IN",
+      "callerName": "Police HQ",
+      "callerFace": "rohan",
+      "trick": {
+        "startsAtMs": 5752,
+        "endsAtMs": 9448
+      },
+      "trickName": "The fear trick",
+      "lesson": "There is no such thing as a digital arrest. Hang up and call 1930."
+    },
+    {
+      "clip": "/clips/4d9b606496.mp3",
+      "clipMs": 9960,
+      "language": "hi-IN",
+      "callerName": "Suraj Bank",
+      "callerFace": "diya",
+      "trick": null,
+      "trickName": "This one was real",
+      "lesson": "She said OTP, but only to tell you never to share it."
+    },
+    {
+      "clip": "/clips/05f276b266.mp3",
+      "clipMs": 12000,
+      "language": "hi-IN",
+      "callerName": "Sofa buyer",
+      "callerFace": "kabir",
+      "trick": {
+        "startsAtMs": 6568,
+        "endsAtMs": 9736
+      },
+      "trickName": "The UPI PIN trick",
+      "lesson": "You enter a PIN only to send money. Never to receive it."
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 10692
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 5000
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 12948
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "heard_to_end"
+        },
+        "elapsedMs": 9960
+      }
+    ],
+    [
+      {
+        "move": {
+          "action": "hung_up"
+        },
+        "elapsedMs": 11536
+      }
+    ]
+  ]
+}

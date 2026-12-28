@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { Game, StepOutcome, StepScore, TimedMove } from "../game.ts";
 import type { Speech } from "../speech.ts";
-import { TALK_LIMIT_MS, followTalk } from "./talk.ts";
-import { areWordsChecked, splitWords, wasSaid } from "./surprise-words.ts";
 import type { RukoAnswer, RukoMove, RukoTopic, RukoTopicView } from "./ruko-mat.types.ts";
+import { areWordsChecked, splitWords, wasSaid } from "./surprise-words.ts";
+import { followTalk, TALK_LIMIT_MS } from "./talk.ts";
 
 /** After the minute ends, the recording still has to travel and be listened to. */
 const CHECKING_TIME_MS = 20_000;
@@ -31,7 +31,11 @@ export const rukoMat: Game<RukoTopic, RukoTopicView, RukoMove, RukoAnswer> = {
   answerShownMs: 15_000,
 
   getClip: () => null,
-  viewStep: ({ topic, topicHindi, surpriseWords }) => ({ topic, topicHindi, words: surpriseWords.map(({ word }) => word) }),
+  viewStep: ({ topic, topicHindi, surpriseWords }) => ({
+    topic,
+    topicHindi,
+    words: surpriseWords.map(({ word }) => word),
+  }),
   readSpeech,
   isDoneAfter: (moves) => moves.length > 0,
   scoreStep: (_topic, movesByPlayer) => {
@@ -50,7 +54,8 @@ function readSpeech(topic: RukoTopic, { levels, transcript }: Speech): RukoMove 
     longestPauseMs,
     didFinish,
     wordsUsed: spokenWords && topic.surpriseWords.filter((word) => wasSaid(word, spokenWords)).map(({ word }) => word),
-    wordsPerMinute: spokenWords && spokeMs >= PACE_NEEDS_MS ? Math.round(spokenWords.length / (spokeMs / 60_000)) : null,
+    wordsPerMinute:
+      spokenWords && spokeMs >= PACE_NEEDS_MS ? Math.round(spokenWords.length / (spokeMs / 60_000)) : null,
   };
 }
 

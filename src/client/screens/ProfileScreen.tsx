@@ -1,12 +1,12 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { CloseButton } from "../../design/Button.tsx";
+import { CountUp } from "../../design/CountUp.tsx";
+import { Bust } from "../../design/Drawing.tsx";
 import { LANGUAGE_NAMES } from "../../games/languages.ts";
 import type { PlayerProfile } from "../../protocol/messages.ts";
 import { fetchMyProfile } from "../api.ts";
-import { CloseButton } from "../parts/Button.tsx";
-import { CountUp } from "../parts/CountUp.tsx";
-import { Bust } from "../parts/Drawing.tsx";
 
 export function ProfileScreen({ token, onClose }: { token: string; onClose: () => void }) {
   const [profile, setProfile] = useState<PlayerProfile | "failed" | null>(null);
@@ -27,7 +27,10 @@ export function ProfileScreen({ token, onClose }: { token: string; onClose: () =
 
   const { player, dayStreak, winCount, runCount } = profile;
   const languages = profile.languages
-    .map(({ language, correctCount, attemptCount }) => ({ language, percent: Math.round((correctCount / attemptCount) * 100) }))
+    .map(({ language, correctCount, attemptCount }) => ({
+      language,
+      percent: Math.round((correctCount / attemptCount) * 100),
+    }))
     .sort((a, b) => b.percent - a.percent);
   return (
     <main className="screen profile">

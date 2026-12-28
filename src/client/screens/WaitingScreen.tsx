@@ -1,15 +1,15 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { PLAYER_LOOKS } from "../../art/characters.ts";
+import { PLAYER_LOOKS } from "../../design/art/characters.ts";
+import { Button, CloseButton } from "../../design/Button.tsx";
+import { Avatar, Bust } from "../../design/Drawing.tsx";
+import { TrafficLight } from "../../design/TrafficLight.tsx";
 import { GAME_DETAILS } from "../../games/game-details.ts";
 import { PLAYER_FACES } from "../../protocol/faces.ts";
 import type { PublicPlayer } from "../../protocol/messages.ts";
-import { Button, CloseButton } from "../parts/Button.tsx";
-import { Avatar, Bust } from "../parts/Drawing.tsx";
-import { TrafficLight } from "../parts/TrafficLight.tsx";
 import { getServerNowMs } from "../server-clock.ts";
 import type { Lobby } from "../server-state.ts";
-import { getRoomUrl, shareLink, type ShareOutcome } from "../share.ts";
+import { getRoomUrl, type ShareOutcome, shareLink } from "../share.ts";
 
 const NEXT_FACE_MS = 340;
 
@@ -60,7 +60,13 @@ function ShufflingFaces() {
   );
 }
 
-function QueueStatus({ lobby, onPlayRecording }: { lobby: Extract<Lobby, { kind: "queue" }>; onPlayRecording: () => void }) {
+function QueueStatus({
+  lobby,
+  onPlayRecording,
+}: {
+  lobby: Extract<Lobby, { kind: "queue" }>;
+  onPlayRecording: () => void;
+}) {
   const [waitMs] = useState(() => Math.max(0, lobby.recordingAtMs - getServerNowMs()));
 
   useEffect(() => {

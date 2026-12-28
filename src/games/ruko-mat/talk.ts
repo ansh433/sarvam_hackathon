@@ -1,4 +1,4 @@
-import { LEVEL_FRAME_MS, findVoice } from "../speech.ts";
+import { findVoice, LEVEL_FRAME_MS } from "../speech.ts";
 
 export const TALK_LIMIT_MS = 60_000;
 export const PAUSE_LIMIT_MS = 2_000;
@@ -49,7 +49,14 @@ export function followTalk(levels: number[]): Talk {
     const pauseMs = nowMs - lastVoiceEndMs;
     if (pauseMs >= PAUSE_LIMIT_MS) {
       // The pause that ended the run isn't one they recovered from, so it isn't their longest.
-      return { hasStarted: true, spokeMs: lastVoiceEndMs - startMs, pauseMs, longestPauseMs, isOver: true, didFinish: false };
+      return {
+        hasStarted: true,
+        spokeMs: lastVoiceEndMs - startMs,
+        pauseMs,
+        longestPauseMs,
+        isOver: true,
+        didFinish: false,
+      };
     }
     if (voice[i] && i > 0) longestPauseMs = Math.max(longestPauseMs, silenceBefore(voice, i) * LEVEL_FRAME_MS);
   }
@@ -57,7 +64,14 @@ export function followTalk(levels: number[]): Talk {
   const recordedMs = voice.length * LEVEL_FRAME_MS;
   const isFullMinute = recordedMs >= TALK_LIMIT_MS;
   if (startMs === null) {
-    return { hasStarted: false, spokeMs: 0, pauseMs: recordedMs, longestPauseMs: 0, isOver: isFullMinute, didFinish: false };
+    return {
+      hasStarted: false,
+      spokeMs: 0,
+      pauseMs: recordedMs,
+      longestPauseMs: 0,
+      isOver: isFullMinute,
+      didFinish: false,
+    };
   }
   return {
     hasStarted: true,

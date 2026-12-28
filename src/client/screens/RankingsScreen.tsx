@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { GAME_DETAILS } from "../../games/game-details.ts";
+import { Button, CloseButton } from "../../design/Button.tsx";
+import { Avatar } from "../../design/Drawing.tsx";
+import { Signboard } from "../../design/Signboard.tsx";
 import type { GameId } from "../../games/game.ts";
 import type { RankingRow } from "../../protocol/messages.ts";
 import { fetchRankings } from "../api.ts";
-import { Button, CloseButton } from "../parts/Button.tsx";
-import { Avatar } from "../parts/Drawing.tsx";
 
 type Table = "today" | "duels";
 
@@ -28,11 +28,19 @@ export function RankingsScreen({ gameId, myPlayerId, onPlay, onClose }: Rankings
   return (
     <main className={`screen rankings ${gameId}`}>
       <CloseButton onClick={onClose} label="Back" />
-      <h1>{GAME_DETAILS[gameId].name}</h1>
+      <Signboard gameId={gameId} as="h1" />
       <div className="tabs" role="tablist">
         {(["today", "duels"] as const).map((choice) => (
-          <button type="button" role="tab" key={choice} aria-selected={choice === table} onClick={() => setTable(choice)}>
-            {choice === table && <motion.i layoutId="tab" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
+          <button
+            type="button"
+            role="tab"
+            key={choice}
+            aria-selected={choice === table}
+            onClick={() => setTable(choice)}
+          >
+            {choice === table && (
+              <motion.i layoutId="tab" transition={{ type: "spring", stiffness: 420, damping: 32 }} />
+            )}
             <span>{choice === "today" ? "Today" : "Live duels"}</span>
           </button>
         ))}

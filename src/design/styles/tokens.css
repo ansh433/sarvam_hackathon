@@ -1,0 +1,14 @@
+/* The whole palette. /design shows it in use. src/design/art/scenes.ts repeats the game colours for share cards, which can't read CSS. */
+:root {
+  --ink: #1b0b2e;
+  --paper: #fff8ea;
+  --gold: #ffd400;
+  --right: #7be04a;
+  --side: clamp(16px, 5vw, 24px);
+}
+.dhaba-rush { --bg: #d9141e; --deep: #8f0a1f; --pop: #0a8040; }
+.ghar-kahan { --bg: #1c2bd6; --deep: #111a94; --pop: #f0177a; }
+.scam-ya-sach { --bg: #00798c; --deep: #00505e; --pop: #d9141e; }
+.mele-mein { --bg: #3c2480; --deep: #241156; --pop: #f0177a; }
+.ruko-mat { --bg: #5b21b6; --deep: #391080; --pop: #ff7a00; }
+
