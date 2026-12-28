@@ -19,7 +19,7 @@
 .hero-birds > div { width: 40%; }
 .hero-birds svg { width: 100%; height: auto; }
 .hero-birds .hero-lotus { width: 26%; margin-inline: -4%; }
-.promise { background: #ffd400; color: var(--ink); text-align: center; font-size: clamp(20px, 5.4vw, 26px); font-weight: 700; line-height: 1.2; padding: 0 max(20px, calc(50% - 280px)) 16px; text-wrap: balance; }
+.promise { background: var(--border-strip) 50% 0 repeat-x #ffd400; color: var(--ink); text-align: center; font-size: clamp(20px, 5.4vw, 26px); font-weight: 700; line-height: 1.2; padding: 42px max(20px, calc(50% - 280px)) 16px; text-wrap: balance; }
 .matchboxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 22px; padding: 24px 12px 34px; max-width: 1100px; margin-inline: auto; overflow: hidden; }
 .matchbox { background: var(--bg); color: #fff; border: 24px solid; border-image: var(--frame) 24 round; text-align: center; padding-bottom: 14px; box-shadow: 0 8px 0 rgb(0 0 0 / .35); background-clip: padding-box; }
 .matchbox-art { height: clamp(200px, 54vw, 290px); }
