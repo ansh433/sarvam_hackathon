@@ -7,6 +7,7 @@ import "../design/styles/tokens.css";
 import "../design/styles/base.css";
 import "../design/styles/screens.css";
 import "../design/styles/boards.css";
+import "../design/styles/design-page.css";
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { BRAND_LINE, BRAND_NAME } from "../brand.ts";
