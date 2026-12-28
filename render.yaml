@@ -17,3 +17,5 @@ services:
         fromDatabase:
           name: ho-jaye-db
           property: connectionString
+      - key: SPEECH_MINUTES_PER_DAY
+        value: "60"

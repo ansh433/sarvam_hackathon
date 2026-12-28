@@ -63,3 +63,9 @@ create table if not exists recordings (
   audio_type text not null,
   audio      bytea not null
 );
+
+-- How much player speech was sent to Saaras each day in India, so a daily limit survives restarts.
+create table if not exists speech_usage (
+  day text primary key,
+  seconds integer not null
+);

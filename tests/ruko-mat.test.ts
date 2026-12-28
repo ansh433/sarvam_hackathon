@@ -58,7 +58,10 @@ describe("scoring Ruko Mat!", () => {
     ],
   };
   const run = (transcript: string | null, seconds = 10) => [
-    { move: rukoMat.readSpeech!(topic, { levels: talking(seconds), transcript }), elapsedMs: 0 },
+    {
+      move: rukoMat.readSpeech!(topic, { levels: talking(seconds), transcript, isDailyLimitReached: false }),
+      elapsedMs: 0,
+    },
   ];
 
   it("finds the words in either script, and not inside other words", () => {

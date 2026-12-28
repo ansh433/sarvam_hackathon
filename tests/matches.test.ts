@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import type { PhoneMessage } from "../src/modules/matches/matches.schemas.ts";
 import type { ServerMessage } from "../src/protocol/messages.ts";
@@ -9,6 +9,9 @@ const PORT = 3999;
 const origin = `http://localhost:${PORT}`;
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/hojaye_test";
 const { findChallenge } = await import("../src/modules/challenges/challenges.library.ts");
+const { readRecording } = await import("../src/modules/matches/speech-reader.ts");
+const { reserveSpeechSeconds } = await import("../src/modules/matches/speech-usage.repository.ts");
+const { getIndiaDay } = await import("../src/shared/india-day.ts");
 const { createTablesIfMissing, db } = await import("../src/shared/db.ts");
 
 let server: ChildProcess;
@@ -16,7 +19,9 @@ let server: ChildProcess;
 /** Runs the real server, with the stand-in for Sarvam so that no test ever spends credits. */
 beforeAll(async () => {
   await createTablesIfMissing();
-  await db.query("truncate players, matches, runs, daily_entries, ratings, language_tallies, recordings cascade");
+  await db.query(
+    "truncate players, matches, runs, daily_entries, ratings, language_tallies, recordings, speech_usage cascade",
+  );
   server = spawn("node", ["--import", "./tests/fake-sarvam.ts", "server.ts"], {
     env: { ...process.env, NODE_ENV: "development", PORT: String(PORT) },
     stdio: ["ignore", "ignore", "inherit"],
@@ -274,5 +279,29 @@ describe("a game played by talking", { timeout: 30_000 }, () => {
     expect(new Uint8Array(await heard.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     await fetch(recordingUrl, { method: "DELETE", headers: { authorization: `Bearer ${phone.token}` } });
     expect((await fetch(recordingUrl)).status).toBe(404);
+  });
+});
+
+describe("the daily limit on speech sent to Saaras", () => {
+  const AN_HOUR = 3_600;
+
+  it("never goes over, even when players finish together", async () => {
+    const reserved = await Promise.all(Array.from({ length: 5 }, () => reserveSpeechSeconds("2000-01-01", 1_000)));
+    expect(reserved.filter(Boolean)).toHaveLength(3);
+    expect(await reserveSpeechSeconds("2000-01-01", 600)).toBe(true);
+    expect(await reserveSpeechSeconds("2000-01-01", 1)).toBe(false);
+    expect(await reserveSpeechSeconds("2000-01-02", AN_HOUR + 1)).toBe(false);
+  });
+
+  it("stops calling Saaras once the day is used up", async () => {
+    await db.query(
+      "insert into speech_usage values ($1, $2) on conflict (day) do update set seconds = excluded.seconds",
+      [getIndiaDay(Date.now()), AN_HOUR],
+    );
+    const saaras = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Saaras must not be called"));
+    const speech = await readRecording(new Int16Array(16_000).fill(500));
+    expect(speech).toMatchObject({ transcript: null, isDailyLimitReached: true });
+    expect(saaras).not.toHaveBeenCalled();
+    saaras.mockRestore();
   });
 });

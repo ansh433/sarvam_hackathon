@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { measureLevels, SAMPLES_PER_FRAME, SPEECH_SAMPLE_RATE, type Speech } from "../../games/speech.ts";
 import { env } from "../../shared/env.ts";
+import { getIndiaDay } from "../../shared/india-day.ts";
+import { reserveSpeechSeconds } from "./speech-usage.repository.ts";
 
 /** Players are watching a "checking" screen, so a slow answer counts as no answer. */
 const LONGEST_WAIT_MS = 12_000;
@@ -11,18 +13,20 @@ const transcriptSchema = z.object({ transcript: z.string() });
 
 export async function readRecording(samples: Int16Array): Promise<Speech> {
   const levels = measureLevels(samples);
-  return { levels, transcript: samples.length === 0 ? "" : await transcribe(samples, levels) };
-}
-
-async function transcribe(samples: Int16Array, levels: number[]): Promise<string | null> {
-  const signal = AbortSignal.timeout(LONGEST_WAIT_MS);
+  if (samples.length === 0) return { levels, transcript: "", isDailyLimitReached: false };
   try {
     const pieces = cutAtQuietMoments(samples, levels);
+    // Each request is billed by the second, rounded up.
+    const billedSeconds = pieces.reduce((sum, piece) => sum + Math.ceil(piece.length / SPEECH_SAMPLE_RATE), 0);
+    const isWithinLimit = await reserveSpeechSeconds(getIndiaDay(Date.now()), billedSeconds);
+    if (!isWithinLimit) return { levels, transcript: null, isDailyLimitReached: true };
+
+    const signal = AbortSignal.timeout(LONGEST_WAIT_MS);
     const transcripts = await Promise.all(pieces.map((piece) => transcribePiece(piece, signal)));
-    return transcripts.join(" ");
+    return { levels, transcript: transcripts.join(" "), isDailyLimitReached: false };
   } catch (error) {
     console.error("Could not transcribe a run, so it scores on time alone", error);
-    return null;
+    return { levels, transcript: null, isDailyLimitReached: false };
   }
 }
 

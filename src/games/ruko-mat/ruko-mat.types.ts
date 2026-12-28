@@ -15,6 +15,7 @@ export type RukoMove = {
   didFinish: boolean;
   /** Null when Saaras couldn't be asked. */
   wordsUsed: string[] | null;
+  isDailyLimitReached: boolean;
   wordsPerMinute: number | null;
 };
 

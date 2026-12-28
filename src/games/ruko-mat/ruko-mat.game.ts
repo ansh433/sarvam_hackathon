@@ -25,6 +25,7 @@ export const rukoMat: Game<RukoTopic, RukoTopicView, RukoMove, RukoAnswer> = {
     longestPauseMs: z.number().int().min(0),
     didFinish: z.boolean(),
     wordsUsed: z.array(z.string()).nullable(),
+    isDailyLimitReached: z.boolean().default(false),
     wordsPerMinute: z.number().int().min(0).nullable(),
   }),
   stepLimitMs: TALK_LIMIT_MS + CHECKING_TIME_MS,
@@ -46,7 +47,7 @@ export const rukoMat: Game<RukoTopic, RukoTopicView, RukoMove, RukoAnswer> = {
   revealAnswer: () => null,
 };
 
-function readSpeech(topic: RukoTopic, { levels, transcript }: Speech): RukoMove {
+function readSpeech(topic: RukoTopic, { levels, transcript, isDailyLimitReached }: Speech): RukoMove {
   const { spokeMs, longestPauseMs, didFinish } = followTalk(levels);
   const spokenWords = transcript === null ? null : splitWords(transcript);
   return {
@@ -54,6 +55,7 @@ function readSpeech(topic: RukoTopic, { levels, transcript }: Speech): RukoMove 
     longestPauseMs,
     didFinish,
     wordsUsed: spokenWords && topic.surpriseWords.filter((word) => wasSaid(word, spokenWords)).map(({ word }) => word),
+    isDailyLimitReached,
     wordsPerMinute:
       spokenWords && spokeMs >= PACE_NEEDS_MS ? Math.round(spokenWords.length / (spokeMs / 60_000)) : null,
   };

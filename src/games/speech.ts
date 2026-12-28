@@ -10,6 +10,8 @@ export type Speech = {
   levels: number[];
   /** What Saaras heard. Null when it couldn't be asked. */
   transcript: string | null;
+  /** True when Saaras wasn't asked because the day's speech is used up. */
+  isDailyLimitReached: boolean;
 };
 
 const SILENCE_DB = -100;

@@ -48,7 +48,7 @@ npm run lint
 
 ## How Sarvam is used
 
-Each game calls the Sarvam API directly, right where it needs it. Challenges are made ahead of time and every score comes from plain code. The only AI used during a match is Saaras, in Ruko Mat!. If it can't be reached, that topic is scored on seconds alone for both players.
+Each game calls the Sarvam API directly, right where it needs it. Challenges are made ahead of time and every score comes from plain code. The only AI used during a match is Saaras, in Ruko Mat!. If it can't be reached, that topic is scored on seconds alone for both players. `SPEECH_MINUTES_PER_DAY` (60 unless you change it, about ₹30 of credits) caps how much speech is sent each day. After that, the game says so and scores seconds only until midnight in India.
 
 | Sarvam product                | Job                                                                                                                                          | Code                                                          |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |

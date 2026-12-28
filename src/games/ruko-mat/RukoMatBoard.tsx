@@ -199,6 +199,7 @@ function Comparison({ results, seats, myPlayerId, words }: ComparisonProps) {
   }));
   const myMove = runs.find(({ seat }) => seat.playerId === myPlayerId)?.move;
   const doWordsCount = areWordsChecked(runs.map(({ move }) => move));
+  const isDailyLimitReached = runs.some(({ move }) => move?.isDailyLimitReached);
 
   return (
     <div className="talk-results">
@@ -237,7 +238,11 @@ function Comparison({ results, seats, myPlayerId, words }: ComparisonProps) {
         ))}
       </div>
       {!doWordsCount && (
-        <p className="words-unchecked">We couldn't check the surprise words this time, so only seconds count.</p>
+        <p className="words-unchecked">
+          {isDailyLimitReached
+            ? "Today's word checks are used up, so only seconds count. They're back after midnight."
+            : "We couldn't check the surprise words this time, so only seconds count."}
+        </p>
       )}
       {myMove && (
         <motion.p
