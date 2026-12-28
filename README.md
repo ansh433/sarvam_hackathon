@@ -4,13 +4,13 @@ One-minute voice duels that train how you listen and speak. Send a friend one li
 
 Built for the Sarvam Year-End Hackathon, on the Learn a Skill track.
 
-| Game | What you do | What it trains |
-| --- | --- | --- |
-| **Dhaba Rush** | Customers shout orders in different languages. Fill the plate and serve before your rival. | Numbers and food words |
-| **Ghar Kahan?** | Maa calls and says the same thing in a new language each time. Pin the state she's calling from. | Telling languages apart by ear |
-| **Ruko Mat!** | A surprise topic appears and you talk, in any language. Two seconds of silence and you're out. | Impromptu speaking |
-| **Scam Ya Sach?** | Your phone rings. Hang up the moment you hear the trick, but stay on the line if the caller is real. | Spotting phone scams |
-| **Mele Mein** | You're lost in a dark fair. Move your torch and find one voice in the crowd. | Following one voice through noise |
+| Game              | What you do                                                                                          | What it trains                    |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
+| **Dhaba Rush**    | Customers shout orders in different languages. Fill the plate and serve before your rival.           | Numbers and food words            |
+| **Ghar Kahan?**   | Maa calls and says the same thing in a new language each time. Pin the state she's calling from.     | Telling languages apart by ear    |
+| **Ruko Mat!**     | A surprise topic appears and you talk, in any language. Two seconds of silence and you're out.       | Impromptu speaking                |
+| **Scam Ya Sach?** | Your phone rings. Hang up the moment you hear the trick, but stay on the line if the caller is real. | Spotting phone scams              |
+| **Mele Mein**     | You're lost in a dark fair. Move your torch and find one voice in the crowd.                         | Following one voice through noise |
 
 You can play today's round (the same for everyone), duel a friend live by link, get matched with whoever is online, or race someone's saved run. No sign-up.
 
@@ -50,12 +50,12 @@ npm run lint
 
 Each game calls the Sarvam API directly, right where it needs it. Challenges are made ahead of time and every score comes from plain code. The only AI used during a match is Saaras, in Ruko Mat!. If it can't be reached, that topic is scored on seconds alone for both players.
 
-| Sarvam product | Job | Code |
-| --- | --- | --- |
-| **Sarvam 105B** | Words each dhaba order the way a real customer would shout it, then counts the food from the transcript as a check | [make-dhaba-rush.ts](src/games/dhaba-rush/make-dhaba-rush.ts) |
-| **Bulbul v4 Flash** | Speaks every order, every call from Maa, every phone caller and everyone at the fair | each game's `make-*.ts` |
-| **Saaras v4** | Confirms a recording is clear and in the right language. In Ruko Mat!, writes down what players said so the code can find the surprise words | [speech-reader.ts](src/modules/matches/speech-reader.ts) |
-| **Sarvam Translate (Mayura)** | Puts one sentence into each language, the way people talk at home | [make-ghar-kahan.ts](src/games/ghar-kahan/make-ghar-kahan.ts) |
+| Sarvam product                | Job                                                                                                                                          | Code                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Sarvam 105B**               | Words each dhaba order the way a real customer would shout it, then counts the food from the transcript as a check                           | [make-dhaba-rush.ts](src/games/dhaba-rush/make-dhaba-rush.ts) |
+| **Bulbul v4 Flash**           | Speaks every order, every call from Maa, every phone caller and everyone at the fair                                                         | each game's `make-*.ts`                                       |
+| **Saaras v4**                 | Confirms a recording is clear and in the right language. In Ruko Mat!, writes down what players said so the code can find the surprise words | [speech-reader.ts](src/modules/matches/speech-reader.ts)      |
+| **Sarvam Translate (Mayura)** | Puts one sentence into each language, the way people talk at home                                                                            | [make-ghar-kahan.ts](src/games/ghar-kahan/make-ghar-kahan.ts) |
 
 In Dhaba Rush the code picks the plate first. A recording is kept only if Saaras and 105B, given just the audio, arrive back at the same plate.
 
@@ -94,11 +94,11 @@ challenges/     The rounds people play
 
 Accounts, runs and tables are in Postgres, which any number of servers can share. Live state is in four small files in `src/modules/matches/`, and today it lives in one server's memory:
 
-| File | Holds | With several servers |
-|---|---|---|
-| `waiting-queue.ts` | Who is looking for a rival | A Redis list per game |
-| `rooms.ts` | Open friend links | Redis keys that expire |
-| `player-connections.ts` | Which phone belongs to whom | Redis messages between servers |
-| `live-matches.ts` | Matches being played | Stays on the server running the match |
+| File                    | Holds                       | With several servers                  |
+| ----------------------- | --------------------------- | ------------------------------------- |
+| `waiting-queue.ts`      | Who is looking for a rival  | A Redis list per game                 |
+| `rooms.ts`              | Open friend links           | Redis keys that expire                |
+| `player-connections.ts` | Which phone belongs to whom | Redis messages between servers        |
+| `live-matches.ts`       | Matches being played        | Stays on the server running the match |
 
 No game changes when that happens.
