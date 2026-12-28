@@ -1,0 +1,19 @@
+# Render reads this file to create the server and its database together.
+databases:
+  - name: ho-jaye-db
+    plan: free
+    region: singapore
+    databaseName: hojaye
+
+services:
+  - type: web
+    name: ho-jaye
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ho-jaye-db
+          property: connectionString
