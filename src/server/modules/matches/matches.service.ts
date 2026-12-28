@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { TimedMove } from "../../../games/game.ts";
+import { SPEECH_SAMPLE_RATE } from "../../../games/speech.ts";
 import { GAMES } from "../../../games/registry.ts";
 import type { MatchMode, MatchView, PlayingStep, PublicPlayer, ServerMessage } from "../../../protocol/messages.ts";
 import type { Challenge } from "../challenges/challenges.library.ts";
+import { hasRecording } from "../recordings/recordings.repository.ts";
 import { saveFinishedMatch } from "../runs/runs.service.ts";
 import type { Run } from "../runs/runs.types.ts";
 import {
@@ -14,6 +16,7 @@ import {
   type Seat,
 } from "./live-matches.ts";
 import { sendToPlayer } from "./player-connections.ts";
+import { readRecording } from "./speech-reader.ts";
 
 /** Time for the two faces to meet on screen, and for slow phones to load the voices. */
 const VERSUS_SCREEN_MS = 4_200;
@@ -56,6 +59,8 @@ function createLiveSeat(player: PublicPlayer): Seat {
     ...player,
     kind: "live",
     plannedMoves: [],
+    recordedRunId: null,
+    hasSentSpeech: false,
     movesByStep: [],
     stepScores: [],
     isReadyForNext: false,
@@ -68,7 +73,12 @@ function createRivalSeat(rival: Rival, challenge: Challenge): Seat {
     case "live":
       return createLiveSeat(rival.player);
     case "recording":
-      return { ...createLiveSeat(rival.run.player), kind: "recording", plannedMoves: rival.run.movesByStep };
+      return {
+        ...createLiveSeat(rival.run.player),
+        kind: "recording",
+        plannedMoves: rival.run.movesByStep,
+        recordedRunId: rival.run.runId,
+      };
     case "practice":
       return {
         ...createLiveSeat({ playerId: randomUUID(), name: "Meera", face: "meera" }),
@@ -88,6 +98,7 @@ function startStep(match: LiveMatch, stepIndex: number, leadMs: number): void {
   match.stepStartsAtMs = Date.now() + leadMs;
   for (const seat of match.seats) {
     seat.isReadyForNext = false;
+    seat.hasSentSpeech = false;
     seat.movesByStep[stepIndex] = [];
   }
   sendToEveryone(match, {
@@ -114,9 +125,10 @@ export function submitMove(
   if (!match || !seat) return "too_late";
   if (match.acceptedMoveIds.has(input.moveId)) return "already_submitted";
 
+  // In a speaking game the server works the move out itself, so a phone can't simply claim one.
+  if (match.game.readSpeech) return "invalid_move";
   const elapsedMs = Date.now() - match.stepStartsAtMs;
-  const isOpen = match.phase === "playing" && match.stepIndex === input.stepIndex && elapsedMs >= 0;
-  if (!isOpen || match.game.isDoneAfter(seat.movesByStep[match.stepIndex]!)) return "too_late";
+  if (!canStillMove(match, seat, input.stepIndex)) return "too_late";
 
   const move = match.game.moveSchema.safeParse(input.move);
   if (!move.success) return "invalid_move";
@@ -124,6 +136,36 @@ export function submitMove(
   match.acceptedMoveIds.add(input.moveId);
   recordMove(match, seat, { move: move.data, elapsedMs: Math.min(elapsedMs, match.game.stepLimitMs) });
   return "accepted";
+}
+
+/** The recording becomes a move here and is then thrown away. Only the numbers are saved. */
+export async function submitSpeech(
+  playerId: string,
+  input: { matchId: string; stepIndex: number; samples: Int16Array },
+): Promise<SubmitMoveOutcome> {
+  const match = findLiveMatch(input.matchId);
+  const seat = match && findLiveSeat(match, playerId);
+  if (!match || !seat) return "too_late";
+  if (!match.game.readSpeech) return "invalid_move";
+  // Checked first: a resend often arrives after the first copy has already ended the step.
+  if (seat.hasSentSpeech && match.stepIndex === input.stepIndex) return "already_submitted";
+  if (!canStillMove(match, seat, input.stepIndex)) return "too_late";
+  seat.hasSentSpeech = true;
+
+  const elapsedMs = Date.now() - match.stepStartsAtMs;
+  // Nobody can have talked for longer than the step has been running.
+  const samples = input.samples.subarray(0, Math.floor((elapsedMs / 1000) * SPEECH_SAMPLE_RATE));
+  const speech = await readRecording(samples);
+  if (seat.hasLeft || !canStillMove(match, seat, input.stepIndex)) return "too_late";
+
+  const move = match.game.readSpeech(match.challenge.steps[input.stepIndex], speech);
+  recordMove(match, seat, { move, elapsedMs: Math.min(elapsedMs, match.game.stepLimitMs) });
+  return "accepted";
+}
+
+function canStillMove(match: LiveMatch, seat: Seat, stepIndex: number): boolean {
+  const isOpen = match.phase === "playing" && match.stepIndex === stepIndex && Date.now() >= match.stepStartsAtMs;
+  return isOpen && !match.game.isDoneAfter(seat.movesByStep[stepIndex]!);
 }
 
 function recordMove(match: LiveMatch, seat: Seat, move: TimedMove<unknown>): void {
@@ -230,6 +272,8 @@ async function saveAndAnnounceResult(match: LiveMatch): Promise<void> {
         stepScores: seat.stepScores,
       }))
       .sort((a, b) => b.totalPoints - a.totalPoints);
+    const racedRunId = match.seats.find((seat) => seat.recordedRunId)?.recordedRunId ?? null;
+    const rivalRecordingRunId = racedRunId && (await hasRecording(racedRunId)) ? racedRunId : null;
     for (const run of runs) {
       const { playerId } = run.player;
       sendToPlayer(playerId, {
@@ -240,6 +284,7 @@ async function saveAndAnnounceResult(match: LiveMatch): Promise<void> {
           runId: run.runId,
           ratingChange: ratingChanges.get(playerId) ?? null,
           dailyPlace: dailyPlaces.get(playerId) ?? null,
+          rivalRecordingRunId,
         },
       });
     }
@@ -306,7 +351,7 @@ function toMatchView(match: LiveMatch): MatchView {
     mode: match.mode,
     seats: match.seats.map(({ playerId, name, face, kind }) => ({ playerId, name, face, kind })),
     stepCount: match.challenge.steps.length,
-    clips: [...new Set(match.challenge.steps.map((step) => match.game.getClip(step)))],
+    clips: [...new Set(match.challenge.steps.map((step) => match.game.getClip(step)))].filter((clip) => clip !== null),
   };
 }
 

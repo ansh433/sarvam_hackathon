@@ -31,7 +31,7 @@ export type PlayingStep = {
   stepIndex: number;
   /** The game's own StepView. Only that game's board knows its shape. */
   stepView: unknown;
-  clip: string;
+  clip: string | null;
   startsAtMs: number;
   endsAtMs: number;
 };
@@ -59,6 +59,8 @@ export type FinishedMatch = {
   runId: string;
   ratingChange: number | null;
   dailyPlace: DailyPlace | null;
+  /** Set when the raced run's player lets friends hear it. Offered only now, because it gives the topic away. */
+  rivalRecordingRunId: string | null;
 };
 
 export type ServerMessage =

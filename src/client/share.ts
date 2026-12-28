@@ -6,7 +6,8 @@ export type ShareOutcome = "shared" | "copied" | "cancelled" | "failed";
 const OUTCOME_SQUARES: Record<StepOutcome, string> = { perfect: "🟩", partial: "🟨", missed: "⬜" };
 
 export const getDareUrl = (runId: string) => `${location.origin}/r/${runId}`;
-export const getRoomUrl = (roomCode: string) => `${location.origin}/room/${roomCode}`;
+/** Carries the game so the friend's phone can ask for the microphone before the duel starts. */
+export const getRoomUrl = (roomCode: string, gameId: GameId) => `${location.origin}/room/${roomCode}?game=${gameId}`;
 
 export function writeDareText(gameId: GameId, totalPoints: number, stepScores: StepScore[]): string {
   const squares = stepScores.map(({ outcome }) => OUTCOME_SQUARES[outcome]).join("");

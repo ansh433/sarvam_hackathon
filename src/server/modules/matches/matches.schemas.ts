@@ -26,4 +26,6 @@ export const phoneMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("leave_match"), matchId: z.uuid() }),
 ]);
 
+export const speechParamsSchema = z.object({ matchId: z.uuid(), stepIndex: z.coerce.number().int().min(0) });
+
 export type PhoneMessage = z.input<typeof phoneMessageSchema>;

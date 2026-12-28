@@ -3,6 +3,7 @@ import { STATES } from "../games/ghar-kahan/state-map.ts";
 import { placeCutout } from "./bust.ts";
 import { CUSTOMER_LOOKS, MAA_LOOK } from "./characters.ts";
 import { placeFoodCutout } from "./food.ts";
+import { RUKO_SCENE } from "./stage.ts";
 import { PAINT, drawGarland, drawLotus, drawStarburst, drawSunburst } from "./ornament.ts";
 
 /** Backgrounds in a 400 by 240 box. */
@@ -49,6 +50,7 @@ const gharScene =
 export const GAME_SCENES: Record<GameId, string> = {
   "dhaba-rush": dhabaScene,
   "ghar-kahan": gharScene,
+  "ruko-mat": RUKO_SCENE,
 };
 
 export type GameColors = { background: string; rays: string; pop: string };
@@ -56,4 +58,5 @@ export type GameColors = { background: string; rays: string; pop: string };
 export const GAME_COLORS: Record<GameId, GameColors> = {
   "dhaba-rush": { background: PAINT.red, rays: "#f0333c", pop: PAINT.green },
   "ghar-kahan": { background: PAINT.blue, rays: "#3344f0", pop: PAINT.pink },
+  "ruko-mat": { background: "#5b21b6", rays: "#6d2fd0", pop: PAINT.orange },
 };

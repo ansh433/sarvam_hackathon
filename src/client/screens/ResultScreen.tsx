@@ -5,10 +5,12 @@ import { GAME_DETAILS } from "../../games/game-details.ts";
 import type { StepScore } from "../../games/game.ts";
 import { LANGUAGE_NAMES } from "../../games/languages.ts";
 import type { DailyPlace, FinishedMatch, MatchView } from "../../protocol/messages.ts";
+import { findMyRecording } from "../my-recordings.ts";
 import { Button, CloseButton } from "../parts/Button.tsx";
 import { throwPetals } from "../parts/celebrate.ts";
 import { CountUp } from "../parts/CountUp.tsx";
 import { Bust } from "../parts/Drawing.tsx";
+import { RivalRecording, ShareMyRecording } from "../parts/Recordings.tsx";
 import { OutcomeTiles } from "../parts/OutcomeTiles.tsx";
 import { canShareImages, getDareUrl, shareImage, shareLink, writeDareText, type ShareOutcome } from "../share.ts";
 import { effects } from "../sound.ts";
@@ -28,6 +30,7 @@ export function ResultScreen({ match, result, myPlayerId, onPlayAgain, onOpenRan
   const outcome =
     mine.totalPoints === theirs.totalPoints ? "tie" : mine.totalPoints > theirs.totalPoints ? "won" : "lost";
   const rival = match.seats.find((seat) => seat.playerId !== myPlayerId)!;
+  const myRecording = findMyRecording(match.matchId);
   const perfectCount = mine.stepScores.filter((score) => score.outcome === "perfect").length;
 
   useEffect(() => {
@@ -88,6 +91,8 @@ export function ResultScreen({ match, result, myPlayerId, onPlayAgain, onOpenRan
             Duel rating {result.ratingChange >= 0 ? "up" : "down"} <b>{Math.abs(result.ratingChange)}</b>
           </p>
         )}
+        {result.rivalRecordingRunId && <RivalRecording runId={result.rivalRecordingRunId} name={rival.name} />}
+        {myRecording && <ShareMyRecording runId={result.runId} recording={myRecording} />}
         <DareCard match={match} runId={result.runId} totalPoints={mine.totalPoints} stepScores={mine.stepScores} />
         <Button look="ghost" onClick={onPlayAgain}>
           Play again

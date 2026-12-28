@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayingStep, SeatView } from "../../protocol/messages.ts";
 import type { PhoneMessage } from "../../server/modules/matches/matches.schemas.ts";
 import { BOARDS } from "../boards/board.ts";
+import { sendSpeech } from "../api.ts";
+import { closeMicrophone, type SpokenRun } from "../microphone.ts";
+import { keepIfLongest } from "../my-recordings.ts";
 import { Button, CloseButton } from "../parts/Button.tsx";
 import { popPetalsAt } from "../parts/celebrate.ts";
 import { CountUp } from "../parts/CountUp.tsx";
@@ -26,6 +29,7 @@ export function MatchScreen({ matchState, myPlayerId, isConnected, send, onLeave
   const me = match.seats.find((seat) => seat.playerId === myPlayerId)!;
   const rival = match.seats.find((seat) => seat.playerId !== myPlayerId)!;
   const hasStarted = useHasStarted(step?.startsAtMs ?? null);
+  useEffect(() => closeMicrophone, []);
   const stepIndex = step?.stepIndex ?? finishedStep?.stepIndex;
 
   if (!step || (step.stepIndex === 0 && !hasStarted)) {
@@ -101,6 +105,7 @@ type PlayedStepProps = {
 function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedStepProps) {
   const { match, finishedStep, movedPlayerIds } = matchState;
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [didSpeechFail, setDidSpeechFail] = useState(false);
   const [didVoiceFail, setDidVoiceFail] = useState(false);
   const [hasMoved, setHasMoved] = useState(() => movedPlayerIds.includes(myPlayerId));
   const [isReady, setIsReady] = useState(false);
@@ -109,6 +114,7 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
 
   const playVoice = useCallback(
     async (startsAtMs: number) => {
+      if (!step.clip) return;
       try {
         await playClipAt(step.clip, startsAtMs, setIsSpeaking);
         setDidVoiceFail(false);
@@ -118,6 +124,16 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
     },
     [step.clip],
   );
+
+  async function sendRun({ samples, recording }: SpokenRun) {
+    setHasMoved(true);
+    if (recording) keepIfLongest({ matchId: match.matchId, recording, sampleCount: samples.length });
+    try {
+      await sendSpeech(match.matchId, step.stepIndex, samples);
+    } catch {
+      setDidSpeechFail(true);
+    }
+  }
 
   const hasFinished = finishedStep !== null;
   useEffect(() => {
@@ -155,11 +171,17 @@ function PlayedStep({ matchState, step, hasStarted, myPlayerId, send }: PlayedSt
             move,
           });
         }}
+        onSpeak={(run) => void sendRun(run)}
         onReplay={() => void playVoice(getServerNowMs())}
       />
       {didVoiceFail && !hasFinished && (
         <p className="connection-lost" role="alert">
           The voice didn't load. Tap "Hear it again".
+        </p>
+      )}
+      {didSpeechFail && !hasFinished && (
+        <p className="connection-lost" role="alert">
+          Your talk didn't reach us, so this topic won't count.
         </p>
       )}
       <AnimatePresence>

@@ -1,0 +1,91 @@
+{
+  "challengeId": "minute-2",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "A rule every family should have",
+      "topicHindi": "हर घर का एक नियम",
+      "surpriseWords": [
+        {
+          "word": "remote",
+          "alsoWritten": [
+            "रिमोट"
+          ]
+        },
+        {
+          "word": "monsoon",
+          "alsoWritten": [
+            "मानसून",
+            "मॉनसून",
+            "बारिश",
+            "barish"
+          ]
+        },
+        {
+          "word": "passport",
+          "alsoWritten": [
+            "पासपोर्ट"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Sell your worst habit to me",
+      "topicHindi": "अपनी सबसे बुरी आदत बेचो",
+      "surpriseWords": [
+        {
+          "word": "discount",
+          "alsoWritten": [
+            "डिस्काउंट",
+            "छूट"
+          ]
+        },
+        {
+          "word": "mango",
+          "alsoWritten": [
+            "मैंगो",
+            "आम का",
+            "aam ka"
+          ]
+        },
+        {
+          "word": "lift",
+          "alsoWritten": [
+            "लिफ्ट",
+            "लिफ़्ट"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "remote"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "discount"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

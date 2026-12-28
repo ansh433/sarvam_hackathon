@@ -7,6 +7,7 @@
 }
 .dhaba-rush { --bg: #d9141e; --deep: #8f0a1f; --pop: #0a8040; }
 .ghar-kahan { --bg: #1c2bd6; --deep: #111a94; --pop: #f0177a; }
+.ruko-mat { --bg: #5b21b6; --deep: #391080; --pop: #ff7a00; }
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }

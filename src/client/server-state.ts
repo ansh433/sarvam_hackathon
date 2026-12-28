@@ -24,7 +24,7 @@ export type MatchState = {
   result: FinishedMatch | null;
 };
 
-export type Notice = "room_unavailable" | "run_unavailable" | "match_not_saved";
+export type Notice = "room_unavailable" | "run_unavailable" | "match_not_saved" | "microphone_blocked";
 
 export type ServerState = {
   isConnected: boolean;
@@ -47,6 +47,7 @@ export type ServerStateEvent =
   | { type: "disconnected" }
   | { type: "left_lobby" }
   | { type: "left_match" }
+  | { type: "microphone_blocked" }
   | { type: "notice_dismissed" };
 
 export function reduceServerState(state: ServerState, event: ServerStateEvent): ServerState {
@@ -66,6 +67,8 @@ export function reduceServerState(state: ServerState, event: ServerStateEvent): 
     case "room_unavailable":
     case "run_unavailable":
       return { ...state, lobby: null, notice: event.type };
+    case "microphone_blocked":
+      return { ...state, notice: event.type };
     case "match_not_saved":
       return { ...state, matchState: null, notice: event.type };
     case "left_lobby":

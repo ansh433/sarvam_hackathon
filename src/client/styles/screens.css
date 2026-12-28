@@ -196,3 +196,4 @@
 .ear-row b { text-align: right; font-variant-numeric: tabular-nums; }
 .ear-bar { height: 22px; border-radius: 11px; background: #4b1c86; overflow: hidden; }
 .ear-bar i { display: block; height: 100%; border-radius: 11px; background: var(--gold); transform-origin: 0 0; }
+.sheet-body .privacy { font-size: 16px; line-height: 1.25; margin-top: 8px; opacity: .85; }

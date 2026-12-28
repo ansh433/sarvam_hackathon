@@ -6,6 +6,10 @@ import type { Challenge } from "../challenges/challenges.library.ts";
 export type Seat = SeatView & {
   /** What a recording or practice rival will do. Empty for someone playing live. */
   plannedMoves: TimedMove<unknown>[][];
+  /** The saved run being raced, if there is one. */
+  recordedRunId: string | null;
+  /** Their recording for this step has arrived, so a second copy is ignored. */
+  hasSentSpeech: boolean;
   movesByStep: TimedMove<unknown>[][];
   stepScores: StepScore[];
   isReadyForNext: boolean;

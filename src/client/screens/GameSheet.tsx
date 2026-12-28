@@ -11,7 +11,7 @@ export type WayToPlay = "daily" | "stranger" | "friend";
 type GameSheetProps = { gameId: GameId; onPlay: (way: WayToPlay) => void; onClose: () => void };
 
 export function GameSheet({ gameId, onPlay, onClose }: GameSheetProps) {
-  const { howToPlay } = GAME_DETAILS[gameId];
+  const { howToPlay, needsMicrophone } = GAME_DETAILS[gameId];
   return (
     <main className={`screen sheet ${gameId}`}>
       <div className="sheet-art">
@@ -26,6 +26,7 @@ export function GameSheet({ gameId, onPlay, onClose }: GameSheetProps) {
       >
         <Signboard gameId={gameId} as="h1" />
         <p className="lead">{howToPlay}</p>
+        {needsMicrophone && <p className="privacy">Sarvam listens for the words. We don't keep your voice unless you share it.</p>}
         <div className="ways">
           <Button onClick={() => onPlay("daily")}>
             Play today's round

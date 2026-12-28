@@ -1,0 +1,91 @@
+{
+  "challengeId": "minute-6",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "What nobody tells you about growing up",
+      "topicHindi": "बड़े होने का सच",
+      "surpriseWords": [
+        {
+          "word": "password",
+          "alsoWritten": [
+            "पासवर्ड"
+          ]
+        },
+        {
+          "word": "bicycle",
+          "alsoWritten": [
+            "बाइसिकल",
+            "साइकिल",
+            "cycle"
+          ]
+        },
+        {
+          "word": "pickle",
+          "alsoWritten": [
+            "पिकल",
+            "अचार",
+            "achar",
+            "achaar"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Should exams be open book?",
+      "topicHindi": "क्या परीक्षा में किताब खुली हो?",
+      "surpriseWords": [
+        {
+          "word": "ghost",
+          "alsoWritten": [
+            "घोस्ट",
+            "भूत",
+            "bhoot"
+          ]
+        },
+        {
+          "word": "helmet",
+          "alsoWritten": [
+            "हेलमेट"
+          ]
+        },
+        {
+          "word": "cinema",
+          "alsoWritten": [
+            "सिनेमा"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "password"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "ghost"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

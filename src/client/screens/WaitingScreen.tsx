@@ -88,7 +88,7 @@ function QueueStatus({ lobby, onPlayRecording }: { lobby: Extract<Lobby, { kind:
 
 function RoomInvite({ lobby, me }: { lobby: Extract<Lobby, { kind: "room" }>; me: PublicPlayer }) {
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
-  const url = getRoomUrl(lobby.roomCode);
+  const url = getRoomUrl(lobby.roomCode, lobby.gameId);
   const { name } = GAME_DETAILS[lobby.gameId];
 
   async function sendInvite() {
@@ -99,7 +99,7 @@ function RoomInvite({ lobby, me }: { lobby: Extract<Lobby, { kind: "room" }>; me
     <>
       <h1>Who's brave enough?</h1>
       <p className="lead">The duel starts the moment your friend opens the link. You can switch apps to send it.</p>
-      <p className="room-link">{url.replace(/^https?:\/\//, "")}</p>
+      <p className="room-link">{url.replace(/^https?:\/\/|\?.*$/g, "")}</p>
       <Button onClick={sendInvite}>{outcome === "copied" ? "Link copied!" : "Send the link"}</Button>
       {outcome === "failed" && <p className="problem">Couldn't share from here. Copy the link above instead.</p>}
     </>

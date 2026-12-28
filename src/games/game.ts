@@ -1,7 +1,8 @@
 import type { ZodType } from "zod";
 import type { LanguageCode } from "./languages.ts";
+import type { Speech } from "./speech.ts";
 
-export const GAME_IDS = ["dhaba-rush", "ghar-kahan"] as const;
+export const GAME_IDS = ["dhaba-rush", "ghar-kahan", "ruko-mat"] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 /** A move and when it was made, on the server's clock, counted from the start of the step. */
@@ -28,10 +29,12 @@ export interface Game<Step, StepView, Move, Answer> {
   stepLimitMs: number;
   /** How long the answer stays up before the next step, unless everyone is ready sooner. */
   answerShownMs: number;
-  /** The audio every phone plays the moment the step starts. */
-  getClip(step: Step): string;
+  /** The audio every phone plays the moment the step starts, or null when there is nothing to hear. */
+  getClip(step: Step): string | null;
   /** What the phones may see while playing. It must never contain the answer. */
   viewStep(step: Step): StepView;
+  /** Only in games played by talking. Turns what the player said into their move, which is then scored like any other. */
+  readSpeech?(step: Step, speech: Speech): Move;
   isDoneAfter(moves: TimedMove<Move>[]): boolean;
   /** One score per player, in the same order. Players come together so a game can reward being first. */
   scoreStep(step: Step, movesByPlayer: TimedMove<Move>[][]): StepScore[];

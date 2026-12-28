@@ -1,0 +1,93 @@
+{
+  "challengeId": "minute-3",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "If phones stopped working for a week",
+      "topicHindi": "अगर एक हफ़्ता फ़ोन बंद हो जाएँ",
+      "surpriseWords": [
+        {
+          "word": "postman",
+          "alsoWritten": [
+            "पोस्टमैन",
+            "डाकिया",
+            "dakiya"
+          ]
+        },
+        {
+          "word": "chess",
+          "alsoWritten": [
+            "चेस",
+            "शतरंज",
+            "shatranj"
+          ]
+        },
+        {
+          "word": "biscuit",
+          "alsoWritten": [
+            "बिस्कुट",
+            "बिस्किट"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "The most useless school subject",
+      "topicHindi": "स्कूल का सबसे बेकार विषय",
+      "surpriseWords": [
+        {
+          "word": "rocket",
+          "alsoWritten": [
+            "रॉकेट",
+            "राकेट"
+          ]
+        },
+        {
+          "word": "ladder",
+          "alsoWritten": [
+            "लैडर",
+            "सीढ़ी",
+            "seedhi"
+          ]
+        },
+        {
+          "word": "chutney",
+          "alsoWritten": [
+            "चटनी",
+            "chatni"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "postman"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "rocket"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

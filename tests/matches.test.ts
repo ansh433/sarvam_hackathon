@@ -7,6 +7,14 @@ import type { ServerMessage } from "../src/protocol/messages.ts";
 import type { PhoneMessage } from "../src/server/modules/matches/matches.schemas.ts";
 
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/hojaye_test";
+// Stands in for Saaras: it always hears the same sentence.
+const HEARD = "my mango met a pressure cooker at the cricket";
+const sarvam = createServer((_req, res) => {
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify({ transcript: HEARD, language_code: "en-IN" }));
+});
+await new Promise<void>((done) => sarvam.listen(0, done));
+process.env.SARVAM_URL = `http://localhost:${(sarvam.address() as AddressInfo).port}`;
 const { app } = await import("../src/server/app.ts");
 const { acceptPhoneConnections } = await import("../src/server/modules/matches/matches.socket.ts");
 const { findChallenge } = await import("../src/server/modules/challenges/challenges.library.ts");
@@ -17,7 +25,7 @@ let origin: string;
 
 beforeAll(async () => {
   await createTablesIfMissing();
-  await db.query("truncate players, matches, runs, daily_entries, ratings, language_tallies cascade");
+  await db.query("truncate players, matches, runs, daily_entries, ratings, language_tallies, recordings cascade");
   server = createServer(app);
   acceptPhoneConnections(server);
   await new Promise<void>((done) => server.listen(0, done));
@@ -26,6 +34,7 @@ beforeAll(async () => {
 afterAll(async () => {
   server.closeAllConnections();
   server.close();
+  sarvam.close();
   await db.end();
 });
 
@@ -199,5 +208,60 @@ describe("today's round", { timeout: 60_000 }, () => {
     const profile = await (await fetch(`${origin}/api/players/me`, { headers: { authorization: `Bearer ${phone.token}` } })).json();
     expect(profile).toMatchObject({ runCount: 2, dayStreak: 1 });
     expect(findChallenge("ghar-kahan", "nope")).toBeNull();
+  });
+});
+
+describe("a game played by talking", { timeout: 30_000 }, () => {
+  const SAMPLE_RATE = 16_000;
+  /** A tone that dips like syllables, then silence long enough to be out. */
+  const recordTalk = (seconds: number) =>
+    Int16Array.from({ length: (seconds + 2) * SAMPLE_RATE }, (_, i) => {
+      const isVoice = i < seconds * SAMPLE_RATE && (i / SAMPLE_RATE) % 0.4 < 0.35;
+      return isVoice ? Math.sin(i / 10) * 8_000 : 0;
+    });
+  const upload = (phone: Phone, matchId: string, stepIndex: number, samples: Int16Array<ArrayBuffer>) =>
+    fetch(`${origin}/api/matches/${matchId}/steps/${stepIndex}/speech`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${phone.token}`, "content-type": "application/octet-stream" },
+      body: samples,
+    });
+
+  it("scores the recording on the server, and lets a friend hear it only once it's shared", async () => {
+    const phone = await openPhone("Talker");
+    phone.send({ type: "play_daily", gameId: "ruko-mat" });
+    const { match } = await phone.next("match_found");
+    expect(match.clips).toEqual([]);
+
+    for (let stepIndex = 0; stepIndex < match.stepCount; stepIndex++) {
+      const { step } = await phone.next("step_started");
+      await waitUntil(step.startsAtMs + 4_100);
+      submit(phone, match.matchId, stepIndex, { spokeMs: 60_000, longestPauseMs: 0, didFinish: true, wordsUsed: [], wordsPerMinute: 1 });
+      const statuses = await Promise.all([0, 1].map(async () => (await upload(phone, match.matchId, stepIndex, recordTalk(2))).status));
+      expect(statuses).toEqual([204, 204]);
+      const { finished } = await phone.next("step_finished");
+      const mine = finished.results.find((result) => result.playerId === phone.player.playerId)!;
+      expect(mine.lastMove).toMatchObject({ didFinish: false });
+      expect((mine.lastMove as { spokeMs: number }).spokeMs).toBeLessThan(2_100);
+      expect((mine.lastMove as { wordsUsed: string[] }).wordsUsed).not.toBeNull();
+      phone.send({ type: "ready_for_next", matchId: match.matchId, stepIndex });
+    }
+
+    const { finished } = await phone.next("match_finished");
+    const recordingUrl = `${origin}/api/runs/${finished.runId}/recording`;
+    const stranger = await openPhone("Stranger");
+    const share = (sharer: Phone) =>
+      fetch(recordingUrl, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${sharer.token}`, "content-type": "audio/webm;codecs=opus" },
+        body: new Uint8Array([1, 2, 3]),
+      });
+    expect((await fetch(recordingUrl)).status).toBe(404);
+    expect((await share(stranger)).status).toBe(404);
+    expect((await share(phone)).status).toBe(204);
+    const heard = await fetch(recordingUrl);
+    expect(heard.headers.get("content-type")).toBe("audio/webm");
+    expect(new Uint8Array(await heard.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    await fetch(recordingUrl, { method: "DELETE", headers: { authorization: `Bearer ${phone.token}` } });
+    expect((await fetch(recordingUrl)).status).toBe(404);
   });
 });

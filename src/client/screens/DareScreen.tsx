@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { PLAYER_LOOKS } from "../../art/characters.ts";
 import { GAME_DETAILS } from "../../games/game-details.ts";
+import type { GameId } from "../../games/game.ts";
 import type { SharedRun } from "../../protocol/messages.ts";
 import { fetchSharedRun } from "../api.ts";
 import { Button, CloseButton } from "../parts/Button.tsx";
@@ -13,7 +14,7 @@ import { OutcomeTiles } from "../parts/OutcomeTiles.tsx";
 type LoadedRun = { status: "loading" } | { status: "ready"; run: SharedRun } | { status: "missing" } | { status: "failed" };
 
 /** The first thing a new person ever sees: a friend's face, their score, and one button. */
-export function DareScreen({ runId, onAccept, onClose }: { runId: string; onAccept: () => void; onClose: () => void }) {
+export function DareScreen({ runId, onAccept, onClose }: { runId: string; onAccept: (gameId: GameId) => void; onClose: () => void }) {
   const [loaded, setLoaded] = useState<LoadedRun>({ status: "loading" });
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export function DareScreen({ runId, onAccept, onClose }: { runId: string; onAcce
           <br />
           {howToPlay}
         </p>
-        <HornButton hint={`Beat ${player.name}. One minute, sound on, no sign-up`} onClick={onAccept} />
+        <HornButton hint={`Beat ${player.name}. One minute, sound on, no sign-up`} onClick={() => onAccept(gameId)} />
       </div>
     </main>
   );

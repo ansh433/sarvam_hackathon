@@ -1,6 +1,6 @@
 # Ho Jaye?
 
-One-minute voice duels that teach your ear India's languages. Send a friend one link, play the same round, and find out who listens better.
+One-minute voice duels that train how you listen and speak. Send a friend one link, play the same round, and find out who's better.
 
 Built for the Sarvam Year-End Hackathon, on the Learn a Skill track.
 
@@ -8,6 +8,7 @@ Built for the Sarvam Year-End Hackathon, on the Learn a Skill track.
 |---|---|---|
 | **Dhaba Rush** | Customers shout orders in different languages. Fill the plate and serve before your rival. | Numbers and food words |
 | **Ghar Kahan?** | Maa calls you home and says the same thing in a new language each time. Pin the state she's calling from. | Telling languages apart by ear |
+| **Ruko Mat!** | A surprise topic appears and you talk, in any language. Two seconds of silence and you're out. Surprise words are worth extra. | Impromptu speaking |
 
 You can play today's round (the same for everyone), duel a friend live by link, get matched with whoever is online, or race someone's saved run. No sign-up.
 
@@ -40,13 +41,13 @@ Settings are in [.env.example](.env.example). The server reads real environment 
 
 ## How Sarvam is used
 
-Challenges are made ahead of time, so nobody waits for an AI in the middle of a duel, and every score comes from plain code.
+Challenges are made ahead of time, and every score comes from plain code. The only AI used during a match is Saaras, in Ruko Mat!. If it can't be reached, that topic is scored on seconds alone for both players.
 
 | Sarvam product | Job |
 |---|---|
 | **Sarvam 105B** | Words each dhaba order the way a real customer would shout it, then counts the food from the transcript as a check |
 | **Bulbul v4 Flash** | Speaks every order and every call from Maa |
-| **Saaras v4** | Listens to each finished recording to confirm it's clear and in the right language |
+| **Saaras v4** | Listens to each finished recording to confirm it's clear and in the right language. In Ruko Mat!, it writes down what players said, so the code can find the surprise words |
 | **Sarvam Translate (Mayura)** | Puts Maa's sentence into each language, the way people talk at home |
 
 The code picks the answer first. A recording is kept only if Saaras and 105B, given just the audio, arrive back at that same answer.
@@ -64,13 +65,13 @@ The recordings in the repository today are placeholder voices from before the Sa
 ```
 src/games/           The game contract, and one folder per game with its rules
 src/protocol/        Messages the server sends to phones
-src/server/modules/  players, challenges, matches, runs, sharing
+src/server/modules/  players, challenges, matches, runs, recordings, sharing
 src/server/sarvam/   llm.generate, tts.speak, stt.listen, translator.translate
 src/client/          Screens, and one board per game
 challenges/          The rounds people play
 ```
 
-**A game is a set of pure functions** ([src/games/game.ts](src/games/game.ts)): what phones may see, when a player is done, the score, and the answer. It never touches the clock, network or database. The match engine handles everything else, so live duels, saved runs, daily tables, insights and share cards work for a new game without extra code.
+**A game is a set of pure functions** ([src/games/game.ts](src/games/game.ts)): what phones may see, when a player is done, the score, and the answer. It never touches the clock, network or database. A game played by talking adds one function, `readSpeech`, which turns loudness and a transcript into a move. The match engine handles everything else, so live duels, saved runs, daily tables, insights and share cards work for a new game without extra code.
 
 To add a game: write its rules in `src/games/<game>/`, its board in `src/client/boards/`, add both to their registries, and put challenges in `challenges/<game>/`.
 

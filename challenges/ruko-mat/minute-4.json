@@ -1,0 +1,92 @@
+{
+  "challengeId": "minute-4",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "Convince me to wake up at 5",
+      "topicHindi": "मुझे सुबह पाँच बजे उठाओ",
+      "surpriseWords": [
+        {
+          "word": "alarm",
+          "alsoWritten": [
+            "अलार्म"
+          ]
+        },
+        {
+          "word": "tiger",
+          "alsoWritten": [
+            "टाइगर",
+            "बाघ",
+            "शेर"
+          ]
+        },
+        {
+          "word": "paneer",
+          "alsoWritten": [
+            "पनीर"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Why your city is the best",
+      "topicHindi": "आपका शहर सबसे अच्छा क्यों है",
+      "surpriseWords": [
+        {
+          "word": "traffic",
+          "alsoWritten": [
+            "ट्रैफिक",
+            "ट्रैफ़िक"
+          ]
+        },
+        {
+          "word": "grandmother",
+          "alsoWritten": [
+            "दादी",
+            "नानी",
+            "dadi",
+            "nani"
+          ]
+        },
+        {
+          "word": "balloon",
+          "alsoWritten": [
+            "बलून",
+            "गुब्बारा",
+            "gubbara"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "alarm"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "traffic"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

@@ -1,6 +1,8 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import type { GameId } from "../games/game.ts";
+import { GAME_DETAILS } from "../games/game-details.ts";
+import { GAME_IDS, type GameId } from "../games/game.ts";
+import { askForMicrophone, closeMicrophone } from "./microphone.ts";
 import { loadToken, saveToken } from "./player-storage.ts";
 import { DareScreen } from "./screens/DareScreen.tsx";
 import { GameSheet, type WayToPlay } from "./screens/GameSheet.tsx";
@@ -25,12 +27,14 @@ type Page =
 /** What the player asked for. Remembered while someone new picks a name. */
 type PlayRequest =
   | { kind: "game"; gameId: GameId; way: WayToPlay }
-  | { kind: "dare"; runId: string }
-  | { kind: "room"; roomCode: string };
+  | { kind: "dare"; runId: string; gameId: GameId }
+  /** Links made by hand may not name the game. */
+  | { kind: "room"; roomCode: string; gameId: GameId | null };
 
 const NOTICE_TEXT: Record<Notice, string> = {
   room_unavailable: "That duel link has expired. Ask your friend for a new one, or start your own.",
   run_unavailable: "That dare isn't available any more. Try today's round instead.",
+  microphone_blocked: "This game needs your microphone. Allow it for this site, then try again.",
   match_not_saved: "Something broke on our side and that match wasn't saved. Sorry!",
 };
 
@@ -38,7 +42,9 @@ const NOTICE_TEXT: Record<Notice, string> = {
 function readOpenedLink(): { page: Page; request: PlayRequest | null } {
   const [, kind, id] = location.pathname.split("/");
   if (kind === "r" && id) return { page: { name: "dare", runId: id }, request: null };
-  if (kind === "room" && id) return { page: { name: "home" }, request: { kind: "room", roomCode: id } };
+  const linkedGame = new URLSearchParams(location.search).get("game");
+  const gameId = GAME_IDS.find((candidate) => candidate === linkedGame) ?? null;
+  if (kind === "room" && id) return { page: { name: "home" }, request: { kind: "room", roomCode: id, gameId } };
   return { page: { name: "home" }, request: null };
 }
 
@@ -77,12 +83,21 @@ export function App() {
     [send],
   );
 
+  const startRequest = useCallback(
+    async (request: PlayRequest) => {
+      const needsMicrophone = request.gameId !== null && GAME_DETAILS[request.gameId].needsMicrophone;
+      if (needsMicrophone && !(await askForMicrophone())) dispatch({ type: "microphone_blocked" });
+      else sendPlayRequest(request);
+    },
+    [dispatch, sendPlayRequest],
+  );
+
   // A returning player who opens a room link goes straight in.
   useEffect(() => {
     if (!token || !requestBeforeJoining) return;
     setRequestBeforeJoining(null);
-    sendPlayRequest(requestBeforeJoining);
-  }, [token, requestBeforeJoining, sendPlayRequest]);
+    void startRequest(requestBeforeJoining);
+  }, [token, requestBeforeJoining, startRequest]);
 
   const queueGameId = lobby?.kind === "queue" ? lobby.gameId : null;
   const playRecording = useCallback(() => {
@@ -91,7 +106,7 @@ export function App() {
 
   function play(request: PlayRequest) {
     effects.tap();
-    if (token) sendPlayRequest(request);
+    if (token) void startRequest(request);
     else setRequestBeforeJoining(request);
   }
 
@@ -196,6 +211,7 @@ export function App() {
             onPlayRecording={playRecording}
             onCancel={() => {
               send({ type: "leave_queue" });
+              closeMicrophone();
               dispatch({ type: "left_lobby" });
             }}
           />
@@ -233,7 +249,7 @@ export function App() {
           screen: (
             <DareScreen
               runId={page.runId}
-              onAccept={() => play({ kind: "dare", runId: page.runId })}
+              onAccept={(gameId) => play({ kind: "dare", runId: page.runId, gameId })}
               onClose={() => openPage({ name: "home" })}
             />
           ),

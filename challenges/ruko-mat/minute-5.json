@@ -1,0 +1,95 @@
+{
+  "challengeId": "minute-5",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "Is money more important than time?",
+      "topicHindi": "पैसा बड़ा या समय?",
+      "surpriseWords": [
+        {
+          "word": "rickshaw",
+          "alsoWritten": [
+            "रिक्शा",
+            "riksha"
+          ]
+        },
+        {
+          "word": "mirror",
+          "alsoWritten": [
+            "मिरर",
+            "आईना",
+            "शीशा"
+          ]
+        },
+        {
+          "word": "coconut",
+          "alsoWritten": [
+            "कोकोनट",
+            "नारियल",
+            "nariyal"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Invent a new festival",
+      "topicHindi": "एक नया त्योहार बनाओ",
+      "surpriseWords": [
+        {
+          "word": "pillow",
+          "alsoWritten": [
+            "पिलो",
+            "तकिया",
+            "takiya"
+          ]
+        },
+        {
+          "word": "newspaper",
+          "alsoWritten": [
+            "न्यूज़पेपर",
+            "न्यूजपेपर",
+            "अख़बार",
+            "अखबार",
+            "akhbar"
+          ]
+        },
+        {
+          "word": "jalebi",
+          "alsoWritten": [
+            "जलेबी"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "rickshaw"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "pillow"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

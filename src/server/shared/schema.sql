@@ -56,3 +56,10 @@ create table if not exists language_tallies (
   attempt_count integer not null,
   primary key (player_id, language)
 );
+
+-- Only for runs whose player chose to let friends hear them.
+create table if not exists recordings (
+  run_id     uuid primary key references runs,
+  audio_type text not null,
+  audio      bytea not null
+);

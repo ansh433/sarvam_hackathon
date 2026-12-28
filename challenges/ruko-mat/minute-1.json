@@ -1,0 +1,96 @@
+{
+  "challengeId": "minute-1",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "The best thing about being late",
+      "topicHindi": "देर से आने का फ़ायदा",
+      "surpriseWords": [
+        {
+          "word": "pressure cooker",
+          "alsoWritten": [
+            "प्रेशर कुकर",
+            "kukar"
+          ]
+        },
+        {
+          "word": "cricket",
+          "alsoWritten": [
+            "क्रिकेट"
+          ]
+        },
+        {
+          "word": "umbrella",
+          "alsoWritten": [
+            "अंब्रेला",
+            "अम्ब्रेला",
+            "छाता",
+            "छतरी",
+            "chhata"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Should weddings be smaller?",
+      "topicHindi": "क्या शादियाँ छोटी होनी चाहिए?",
+      "surpriseWords": [
+        {
+          "word": "Wi-Fi",
+          "alsoWritten": [
+            "wifi",
+            "वाईफाई",
+            "वाई-फ़ाई",
+            "वाई फाई"
+          ]
+        },
+        {
+          "word": "elephant",
+          "alsoWritten": [
+            "एलिफेंट",
+            "एलीफेंट",
+            "हाथी",
+            "hathi"
+          ]
+        },
+        {
+          "word": "samosa",
+          "alsoWritten": [
+            "समोसा",
+            "समोसे"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "pressure cooker"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "Wi-Fi"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

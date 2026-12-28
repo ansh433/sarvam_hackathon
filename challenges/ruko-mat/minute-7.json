@@ -1,0 +1,90 @@
+{
+  "challengeId": "minute-7",
+  "gameId": "ruko-mat",
+  "steps": [
+    {
+      "topic": "Describe your dream job, badly",
+      "topicHindi": "अपनी सपनों की नौकरी बताओ",
+      "surpriseWords": [
+        {
+          "word": "socks",
+          "alsoWritten": [
+            "सॉक्स",
+            "मोज़े",
+            "मोजे",
+            "moje"
+          ]
+        },
+        {
+          "word": "volcano",
+          "alsoWritten": [
+            "वोल्केनो",
+            "ज्वालामुखी"
+          ]
+        },
+        {
+          "word": "dosa",
+          "alsoWritten": [
+            "डोसा"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "The best advice you ignored",
+      "topicHindi": "वो सलाह जो आपने नहीं मानी",
+      "surpriseWords": [
+        {
+          "word": "battery",
+          "alsoWritten": [
+            "बैटरी"
+          ]
+        },
+        {
+          "word": "parrot",
+          "alsoWritten": [
+            "पैरेट",
+            "तोता",
+            "tota"
+          ]
+        },
+        {
+          "word": "ticket",
+          "alsoWritten": [
+            "टिकट"
+          ]
+        }
+      ]
+    }
+  ],
+  "practiceMoves": [
+    [
+      {
+        "move": {
+          "spokeMs": 21400,
+          "longestPauseMs": 950,
+          "didFinish": false,
+          "wordsUsed": [
+            "socks"
+          ],
+          "wordsPerMinute": 124
+        },
+        "elapsedMs": 24900
+      }
+    ],
+    [
+      {
+        "move": {
+          "spokeMs": 28700,
+          "longestPauseMs": 1250,
+          "didFinish": false,
+          "wordsUsed": [
+            "battery"
+          ],
+          "wordsPerMinute": 131
+        },
+        "elapsedMs": 32200
+      }
+    ]
+  ]
+}

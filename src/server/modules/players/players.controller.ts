@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { getPlayerProfile } from "../runs/runs.service.ts";
 import { createPlayerBodySchema } from "./players.schemas.ts";
-import { createPlayer, findPlayerByToken } from "./players.service.ts";
+import { createPlayer, findPlayerOfRequest } from "./players.service.ts";
 
 export async function createPlayerHandler(req: Request, res: Response): Promise<void> {
   const body = createPlayerBodySchema.safeParse(req.body);
@@ -13,8 +13,7 @@ export async function createPlayerHandler(req: Request, res: Response): Promise<
 }
 
 export async function getMyProfileHandler(req: Request, res: Response): Promise<void> {
-  const token = req.headers.authorization?.replace(/^Bearer /, "") ?? "";
-  const player = await findPlayerByToken(token);
+  const player = await findPlayerOfRequest(req);
   if (!player) {
     res.status(401).json({ error: "unknown_player" });
     return;
