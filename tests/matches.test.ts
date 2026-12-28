@@ -12,13 +12,13 @@ const { findChallenge } = await import("../src/modules/challenges/challenges.lib
 const { readRecording } = await import("../src/modules/matches/speech-reader.ts");
 const { reserveSpeechSeconds } = await import("../src/modules/matches/speech-usage.repository.ts");
 const { getIndiaDay } = await import("../src/shared/india-day.ts");
-const { createTablesIfMissing, db } = await import("../src/shared/db.ts");
+const { prepareDatabase, db } = await import("../src/shared/db.ts");
 
 let server: ChildProcess;
 
 /** Runs the real server, with the stand-in for Sarvam so that no test ever spends credits. */
 beforeAll(async () => {
-  await createTablesIfMissing();
+  await prepareDatabase();
   await db.query(
     "truncate players, matches, runs, daily_entries, ratings, language_tallies, recordings, speech_usage cascade",
   );

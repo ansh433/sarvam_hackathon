@@ -32,7 +32,8 @@ export function acceptPhoneConnections(server: Server, answerOtherUpgrade: Answe
   });
 }
 
-function listenToPhone(socket: WebSocket): void {
+/** Vercel hands over a `ws` socket too, from src/app/api/live/route.ts. */
+export function listenToPhone(socket: WebSocket): void {
   let player: PublicPlayer | null = null;
 
   // Hosts close quiet connections, and a match can be quiet while someone listens.

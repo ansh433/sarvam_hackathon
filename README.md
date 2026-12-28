@@ -16,13 +16,14 @@ You can play today's round (the same for everyone), duel a friend live by link, 
 
 ## Run it
 
-You need Node 22.18 or newer, and Postgres. Docker can provide Postgres.
+You need Node 22.18 or newer.
 
 ```sh
-docker compose up -d
 npm install
 npm run dev:mock   # http://localhost:3000, no Sarvam key needed, no credits spent
 ```
+
+Without a `DATABASE_URL`, a temporary Postgres runs inside the app and forgets everything when it stops.
 
 `dev:mock` answers in place of Sarvam, so Ruko Mat! always hears the same sentence. `npm run dev` calls the real Sarvam API. To use your key, copy [.env.example](.env.example) to `.env` and run `node --env-file=.env server.ts`.
 
@@ -33,9 +34,10 @@ npm run build
 npm start
 ```
 
-Checks, which never call Sarvam:
+Checks, which never call Sarvam but do need a real Postgres:
 
 ```sh
+docker compose up -d
 docker compose exec postgres createdb -U postgres hojaye_test
 npm test
 npm run typecheck
@@ -45,6 +47,8 @@ npm run lint
 ## Put it online
 
 [render.yaml](render.yaml) describes the server and its database for [Render](https://render.com)'s free plan: **New > Blueprint**, then pick this repository. Add `SARVAM_API_KEY` on the service's Environment page. Until then, Ruko Mat! scores on seconds alone and every other game works fully.
+
+It also runs on [Vercel](https://vercel.com), where [src/app/api/live](src/app/api/live/route.ts) takes the place of `server.ts`. Set `DATABASE_URL` there to keep players and scores. Two players can only meet if Vercel puts them on the same server, which it usually does while few people are playing, so Render is the better home for real duels.
 
 ## How Sarvam is used
 

@@ -16,12 +16,15 @@
     "lint": "biome check ."
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@expo-google-fonts/baloo-2": "^0.4.2",
     "@expo-google-fonts/modak": "^0.4.1",
     "@fontsource/baloo-2": "^6.0.1",
     "@fontsource/khand": "^6.0.0",
     "@fontsource/modak": "^6.0.0",
     "@resvg/resvg-js": "^2.6.2",
+    "@vercel/functions": "^4.0.8",
     "canvas-confetti": "^1.9.4",
     "fontkit": "^3.1.1",
     "motion": "^15.0.3",

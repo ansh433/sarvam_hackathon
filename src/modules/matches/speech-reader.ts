@@ -19,7 +19,7 @@ export async function readRecording(samples: Int16Array): Promise<Speech> {
     // Each request is billed by the second, rounded up.
     const billedSeconds = pieces.reduce((sum, piece) => sum + Math.ceil(piece.length / SPEECH_SAMPLE_RATE), 0);
     const isWithinLimit = await reserveSpeechSeconds(getIndiaDay(Date.now()), billedSeconds);
-    if (!isWithinLimit) return { levels, transcript: null, isDailyLimitReached: true };
+    if (!isWithinLimit) return { levels, transcript: null, isDailyLimitReached: env.SPEECH_MINUTES_PER_DAY > 0 };
 
     const signal = AbortSignal.timeout(LONGEST_WAIT_MS);
     const transcripts = await Promise.all(pieces.map((piece) => transcribePiece(piece, signal)));
